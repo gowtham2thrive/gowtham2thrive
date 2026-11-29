@@ -1,4 +1,110 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+let sharedDodecahedronGeom = null;
+let cachedVortexNoiseTex = null;
+
+/** Cached unit dodecahedron geometry shared across floating debris meshes. */
+export function getSharedDodecahedronGeometry() {
+  if (!sharedDodecahedronGeom) {
+    sharedDodecahedronGeom = new THREE.DodecahedronGeometry(1, 0);
+  }
+  return sharedDodecahedronGeom;
+}
+
+/** Merge static sub-geometries with local transforms into a single draw-call BufferGeometry. */
+export function mergePartGeometries(parts) {
+  const matrix = new THREE.Matrix4();
+  const position = new THREE.Vector3();
+  const quaternion = new THREE.Quaternion();
+  const euler = new THREE.Euler();
+  const scale = new THREE.Vector3();
+
+  const transformed = parts.map(({ geometry, position: pos, rotation: rot, scale: scl }) => {
+    const p = pos || [0, 0, 0];
+    const r = rot || [0, 0, 0];
+    const s = scl || [1, 1, 1];
+    position.set(p[0], p[1], p[2]);
+    euler.set(r[0], r[1], r[2]);
+    quaternion.setFromEuler(euler);
+    scale.set(s[0], s[1], s[2]);
+    matrix.compose(position, quaternion, scale);
+    geometry.applyMatrix4(matrix);
+    return geometry;
+  });
+
+  const merged = mergeGeometries(transformed, false);
+  for (const g of transformed) {
+    g.dispose();
+  }
+  return merged;
+}
+
+function hashInt2D(ix, iy, seed) {
+  let h = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 1442695041);
+  h = (h ^ (h >>> 13)) | 0;
+  h = Math.imul(h, 1274126177);
+  h = h ^ (h >>> 16);
+  return (h >>> 0) / 4294967296;
+}
+
+function periodicNoise(u, v, periodX, periodY, seed) {
+  const px = u * periodX;
+  const py = v * periodY;
+  const ix = Math.floor(px);
+  const iy = Math.floor(py);
+  const fx = px - ix;
+  const fy = py - iy;
+  const ux = fx * fx * (3.0 - 2.0 * fx);
+  const uy = fy * fy * (3.0 - 2.0 * fy);
+
+  const ix0 = ((ix % periodX) + periodX) % periodX;
+  const iy0 = ((iy % periodY) + periodY) % periodY;
+  const ix1 = (ix0 + 1) % periodX;
+  const iy1 = (iy0 + 1) % periodY;
+
+  const a = hashInt2D(ix0, iy0, seed);
+  const b = hashInt2D(ix1, iy0, seed);
+  const c = hashInt2D(ix0, iy1, seed);
+  const d = hashInt2D(ix1, iy1, seed);
+
+  const ab = a + (b - a) * ux;
+  const cd = c + (d - c) * ux;
+  return ab + (cd - ab) * uy;
+}
+
+/** Pre-bake 2-octave seamless tileable FBM noise texture for PortalVortex turbulence. */
+export function getVortexNoiseTexture() {
+  if (cachedVortexNoiseTex) return cachedVortexNoiseTex;
+
+  const size = 128;
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    const v = y / size;
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const n1 = periodicNoise(u, v, 12, 6, 17);
+      const n2 = periodicNoise(u + 0.19, v + 0.37, 26, 13, 43);
+      const fbm = 0.65 * n1 + 0.35 * n2;
+      const val = Math.round(fbm * 255);
+      const idx = (y * size + x) * 4;
+      data[idx] = val;
+      data[idx + 1] = val;
+      data[idx + 2] = val;
+      data[idx + 3] = 255;
+    }
+  }
+
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+
+  cachedVortexNoiseTex = tex;
+  return tex;
+}
 
 /** Generate deterministic craggy asteroid BufferGeometry using ridge + value FBM noise. */
 export function createAsteroidGeometry(

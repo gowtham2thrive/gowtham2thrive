@@ -458,4 +458,10 @@ body:has(.role-selection) {
   color: #ffb800;
 }
 
+:root[data-device-tier="low"] .role-selection-logo-wrap,
+:root[data-device-tier="low"] .fallback-card {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
 

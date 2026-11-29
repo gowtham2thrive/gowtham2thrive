@@ -5,54 +5,120 @@ import useStore from '../../store/useStore';
 import PlanetInscription from './PlanetInscription';
 import { getPortalLayout } from './sceneUtils';
 
-// ── Ultra-Fast, High-Performance Procedural Lunar Noise GLSL ──
-// Zero loops, zero cell stepping, C1 continuous smooth lunar surface
-const noiseGLSL = `
-  float hash(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
+const TERRAIN_TILE_W = 28.0;
+const TERRAIN_TILE_H = 14.0;
+const TERRAIN_TEX_W = 512;
+const TERRAIN_TEX_H = 256;
+const TERRAIN_MAX_H = 1.5;
+const TERRAIN_GRAD_SCALE = 3.5;
+
+let cachedTerrainTexture = null;
+
+function hashInt2D(ix, iy, seed) {
+  let h = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 1442695041);
+  h = (h ^ (h >>> 13)) | 0;
+  h = Math.imul(h, 1274126177);
+  h = h ^ (h >>> 16);
+  return (h >>> 0) / 4294967296;
+}
+
+function periodicSmoothNoise(u, v, periodX, periodY, seed) {
+  const px = u * periodX;
+  const py = v * periodY;
+  const ix = Math.floor(px);
+  const iy = Math.floor(py);
+  const fx = px - ix;
+  const fy = py - iy;
+  const ux = fx * fx * (3.0 - 2.0 * fx);
+  const uy = fy * fy * (3.0 - 2.0 * fy);
+
+  const ix0 = ((ix % periodX) + periodX) % periodX;
+  const iy0 = ((iy % periodY) + periodY) % periodY;
+  const ix1 = (ix0 + 1) % periodX;
+  const iy1 = (iy0 + 1) % periodY;
+
+  const a = hashInt2D(ix0, iy0, seed);
+  const b = hashInt2D(ix1, iy0, seed);
+  const c = hashInt2D(ix0, iy1, seed);
+  const d = hashInt2D(ix1, iy1, seed);
+
+  const ab = a + (b - a) * ux;
+  const cd = c + (d - c) * ux;
+  return ab + (cd - ab) * uy;
+}
+
+/** Pre-bake 4-octave lunar crater heightmap + bump gradient into a seamless DataTexture. */
+function getTerrainTexture() {
+  if (cachedTerrainTexture) return cachedTerrainTexture;
+
+  const w = TERRAIN_TEX_W;
+  const h = TERRAIN_TEX_H;
+  const heights = new Float32Array(w * h);
+
+  for (let y = 0; y < h; y++) {
+    const v = y / h;
+    for (let x = 0; x < w; x++) {
+      const u = x / w;
+      const maria = periodicSmoothNoise(u, v, 4, 2, 11);
+      const n1 = periodicSmoothNoise(u + 0.13, v + 0.67, 16, 8, 29);
+      const r1 = 1.0 - Math.abs(n1 * 2.0 - 1.0);
+      const rim1 = r1 * r1 * r1;
+
+      const n2 = periodicSmoothNoise(u + 0.41, v + 0.23, 38, 19, 53);
+      const r2 = 1.0 - Math.abs(n2 * 2.0 - 1.0);
+      const rim2 = Math.pow(r2, 2.2) * 0.45;
+
+      const n3 = periodicSmoothNoise(u + 0.79, v + 0.59, 98, 49, 89);
+      const fine = (1.0 - Math.abs(n3 * 2.0 - 1.0)) * 0.2;
+
+      heights[y * w + x] = (rim1 + rim2 + fine) * (0.4 + 0.6 * maria);
+    }
   }
 
-  float smoothNoise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    float a = hash(i);
-    float b = hash(i + vec2(1.0, 0.0));
-    float c = hash(i + vec2(0.0, 1.0));
-    float d = hash(i + vec2(1.0, 1.0));
-    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+  const data = new Uint8Array(w * h * 4);
+  const invTwoDx = w / (2.0 * TERRAIN_TILE_W);
+  const invTwoDy = h / (2.0 * TERRAIN_TILE_H);
+
+  for (let y = 0; y < h; y++) {
+    const ym = (y - 1 + h) % h;
+    const yp = (y + 1) % h;
+    for (let x = 0; x < w; x++) {
+      const xm = (x - 1 + w) % w;
+      const xp = (x + 1) % w;
+      const idx = y * w + x;
+      const hVal = heights[idx];
+      const dhdx = (heights[y * w + xp] - heights[y * w + xm]) * invTwoDx;
+      const dhdy = (heights[yp * w + x] - heights[ym * w + x]) * invTwoDy;
+
+      const p = idx * 4;
+      data[p] = Math.round(Math.max(0, Math.min(1, hVal / TERRAIN_MAX_H)) * 255);
+      data[p + 1] = Math.round(
+        (Math.max(-1, Math.min(1, dhdx / TERRAIN_GRAD_SCALE)) * 0.5 + 0.5) * 255
+      );
+      data[p + 2] = Math.round(
+        (Math.max(-1, Math.min(1, dhdy / TERRAIN_GRAD_SCALE)) * 0.5 + 0.5) * 255
+      );
+      data[p + 3] = 255;
+    }
   }
 
-  // Smooth multi-scale lunar crater terrain without expensive Voronoi loops
-  float lunarTerrain(vec2 p) {
-    // Broad lunar maria plains
-    float maria = smoothNoise(p * 0.15);
+  const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = true;
+  tex.needsUpdate = true;
 
-    // Primary impact crater rims (inverted ridge profile)
-    float n1 = smoothNoise(p * 0.55 + vec2(1.7, 9.2));
-    float rim1 = pow(1.0 - abs(n1 * 2.0 - 1.0), 3.0);
-
-    // Secondary medium impacts
-    float n2 = smoothNoise(p * 1.35 + vec2(6.1, 3.4));
-    float rim2 = pow(1.0 - abs(n2 * 2.0 - 1.0), 2.2) * 0.45;
-
-    // Fine regolith roughness
-    float n3 = smoothNoise(p * 3.5 + vec2(2.8, 8.5));
-    float fine = (1.0 - abs(n3 * 2.0 - 1.0)) * 0.20;
-
-    return (rim1 + rim2 + fine) * (0.4 + 0.6 * maria);
-  }
-`;
+  cachedTerrainTexture = tex;
+  return tex;
+}
 
 const vertexShader = `
-  varying vec2 vUv;
   varying vec3 vWorldNormal;
   varying vec3 vWorldPosition;
 
   void main() {
-    vUv = uv;
     vWorldNormal = normalize((modelMatrix * vec4(normal, 0.0)).xyz);
     vec4 worldPos = modelMatrix * vec4(position, 1.0);
     vWorldPosition = worldPos.xyz;
@@ -61,41 +127,32 @@ const vertexShader = `
 `;
 
 const fragmentShader = `
+  uniform sampler2D uTerrainMap;
   uniform vec3 uStudentLightPos;
   uniform vec3 uEntrepreneurLightPos;
   uniform vec3 uStudentColor;
   uniform vec3 uEntrepreneurColor;
   uniform float uCrestY;
   uniform float uRadius;
-  uniform float uIsLow;
   uniform float uTime;
 
-  varying vec2 vUv;
   varying vec3 vWorldNormal;
   varying vec3 vWorldPosition;
-
-  ${noiseGLSL}
 
   void main() {
     vec3 normal = normalize(vWorldNormal);
     if (!gl_FrontFacing) normal = -normal;
     vec3 viewDir = normalize(cameraPosition - vWorldPosition);
 
-    vec2 p = vWorldPosition.xy;
-    // Scroll noise coordinates to simulate planetary rotation (like a tire spinning in place)
-    p.x += uTime;
-
-    // 1. Single-pass procedural lunar terrain with tier-adaptive ALU
-    float h0 = 0.0;
-    vec3 bumpNormal;
-    if (uIsLow > 0.5) {
-      // 5x faster ALU for low-end hardware: 1 noise octave and zero dFdx/dFdy
-      h0 = smoothNoise(p * 0.45);
-      bumpNormal = normal;
-    } else {
-      h0 = lunarTerrain(p);
-      bumpNormal = normalize(normal - vec3(dFdx(h0) * 10.0, dFdy(h0) * 10.0, 0.0));
-    }
+    // 1. Single hardware-filtered lookup for height + seamless bump gradient
+    vec2 terrainUv = vec2(
+      (vWorldPosition.x + uTime) * ${(1.0 / TERRAIN_TILE_W).toFixed(6)},
+      vWorldPosition.y * ${(1.0 / TERRAIN_TILE_H).toFixed(6)}
+    );
+    vec3 terrainSample = texture2D(uTerrainMap, terrainUv).rgb;
+    float h0 = terrainSample.r * ${TERRAIN_MAX_H.toFixed(2)};
+    vec2 bumpGrad = (terrainSample.gb * 2.0 - 1.0) * 0.42;
+    vec3 bumpNormal = normalize(normal - vec3(bumpGrad.x, bumpGrad.y, 0.0));
 
     // 2. Ultra-deep obsidian basalt rock base (rich, nocturnal, almost black)
     vec3 basaltDark = vec3(0.006, 0.007, 0.010);
@@ -108,35 +165,40 @@ const fragmentShader = `
 
     // 3. Exact distance relative to the curved planetary crest
     float expectedCrestY = uCrestY - (vWorldPosition.x * vWorldPosition.x) / (2.0 * uRadius);
-    float dy = vWorldPosition.y - expectedCrestY; // dy <= 0 on the front slope; dy > 0 behind crest
+    float dy = vWorldPosition.y - expectedCrestY;
 
     // 4. Dynamic light from Student Portal (left)
     vec3 toS = uStudentLightPos - vWorldPosition;
     float distS = length(toS);
-    vec3 dirS = toS / distS;
+    vec3 dirS = toS / max(distS, 0.0001);
     float attenS = 1.0 / (1.0 + 0.038 * distS * distS);
     vec3 halfS = normalize(dirS + viewDir);
     float diffS = max(0.0, dot(bumpNormal, dirS));
-    float specS = pow(max(0.0, dot(bumpNormal, halfS)), 22.0);
+    float specRawS = max(0.0, dot(bumpNormal, halfS));
+    float s2 = specRawS * specRawS;
+    float s4 = s2 * s2;
+    float s8 = s4 * s4;
+    float specS = s8 * s8 * s4 * s2;
 
     // 5. Dynamic light from Entrepreneur Portal (right)
     vec3 toE = uEntrepreneurLightPos - vWorldPosition;
     float distE = length(toE);
-    vec3 dirE = toE / distE;
+    vec3 dirE = toE / max(distE, 0.0001);
     float attenE = 1.0 / (1.0 + 0.038 * distE * distE);
     vec3 halfE = normalize(dirE + viewDir);
     float diffE = max(0.0, dot(bumpNormal, dirE));
-    float specE = pow(max(0.0, dot(bumpNormal, halfE)), 22.0);
+    float specRawE = max(0.0, dot(bumpNormal, halfE));
+    float e2 = specRawE * specRawE;
+    float e4 = e2 * e2;
+    float e8 = e4 * e4;
+    float specE = e8 * e8 * e4 * e2;
 
-    // 6. Horizon Crest Grazing Rim Reflection:
-    // Tight, crisp celestial rim arc concentrated directly along the knife-edge crest
+    // 6. Horizon Crest Grazing Rim Reflection
     float NdotV = clamp(dot(bumpNormal, viewDir), 0.0, 1.0);
-    float fresnel = pow(1.0 - NdotV, 3.5);
-
-    // Crest proximity factor: concentrated tightly along the crest curve
+    float omv = max(0.0, 1.0 - NdotV);
+    float fresnel = omv * omv * omv * sqrt(omv);
     float crestBand = exp(-abs(dy) * 5.2);
 
-    // Dynamic grazing rim light directly reflecting the portal colors (ZERO fixed color ramps)
     vec3 rimLight = (uStudentColor * attenS * 1.85 + uEntrepreneurColor * attenE * 1.85) * (crestBand * 0.92 + fresnel * 0.18);
 
     // 7. Subtle surface reflection: tight, faint portal sheen on the dark rock face
@@ -148,10 +210,7 @@ const fragmentShader = `
     // 8. Dark celestial body tone gently fading with depth into deep space shadow
     vec3 body = surfaceBase * (0.30 + 0.15 * (attenS + attenE)) * (0.25 + 0.75 * depthGrad);
 
-    // 9. Total surface composition: dark obsidian basalt + subtle sheen + crisp horizon crest rim
-    vec3 col = body + surfaceReflection + rimLight;
-
-    gl_FragColor = vec4(col, 1.0);
+    gl_FragColor = vec4(body + surfaceReflection + rimLight, 1.0);
   }
 `;
 
@@ -165,17 +224,15 @@ export default function PlanetHorizon() {
   const { isMobile, portalSpacing, portalY } = getPortalLayout(size, viewport);
   const isLow = deviceTier === 'low';
 
-  // Single unified planet for ALL devices (desktop, tablet, mobile)
   const crestY = -1.65;
   const radius = 38;
   const zPos = -2.6;
   const width = Math.max(viewport.width * 1.6, 68);
   const height = 16.0;
 
-  // Generate smooth curved terrain mesh with rounded crest
   const terrainGeometry = useMemo(() => {
-    const segmentsX = isLow ? 48 : isMobile ? 64 : 96;
-    const segmentsY = isLow ? 24 : isMobile ? 36 : 54;
+    const segmentsX = isLow ? 48 : isMobile ? 64 : 84;
+    const segmentsY = isLow ? 22 : isMobile ? 32 : 44;
     const geom = new THREE.PlaneGeometry(width, height, segmentsX, segmentsY);
     const pos = geom.attributes.position;
     const crestV = 0.05;
@@ -185,8 +242,8 @@ export default function PlanetHorizon() {
       const rawY = pos.getY(i);
       const v = (height / 2 - rawY) / height;
 
-      const curveY = - (x * x) / (2.0 * radius);
-      const curveZ = - (x * x) / (4.0 * radius);
+      const curveY = -(x * x) / (2.0 * radius);
+      const curveZ = -(x * x) / (4.0 * radius);
 
       let y;
       let z;
@@ -213,7 +270,6 @@ export default function PlanetHorizon() {
     return () => terrainGeometry.dispose();
   }, [terrainGeometry]);
 
-  // Unified side-by-side light positions matching the side-by-side portals
   const studentLightPos = useMemo(
     () => new THREE.Vector3(-portalSpacing, portalY, 0.5),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -227,27 +283,25 @@ export default function PlanetHorizon() {
   const studentColor = useMemo(() => new THREE.Color('#00e8ff'), []);
   const entrepreneurColor = useMemo(() => new THREE.Color('#ffba00'), []);
 
-  // Update uniforms directly without recompiling shader material on resize or tier change
   useEffect(() => {
     studentLightPos.set(-portalSpacing, portalY, 0.5);
     entrepreneurLightPos.set(portalSpacing, portalY, 0.5);
     if (materialRef.current?.uniforms) {
       materialRef.current.uniforms.uStudentLightPos.value.copy(studentLightPos);
       materialRef.current.uniforms.uEntrepreneurLightPos.value.copy(entrepreneurLightPos);
-      materialRef.current.uniforms.uIsLow.value = isLow ? 1.0 : 0.0;
     }
-  }, [portalSpacing, portalY, studentLightPos, entrepreneurLightPos, isLow]);
+  }, [portalSpacing, portalY, studentLightPos, entrepreneurLightPos]);
 
   const material = useMemo(() => {
     return new THREE.ShaderMaterial({
       uniforms: {
+        uTerrainMap: { value: getTerrainTexture() },
         uStudentLightPos: { value: studentLightPos },
         uEntrepreneurLightPos: { value: entrepreneurLightPos },
         uStudentColor: { value: studentColor },
         uEntrepreneurColor: { value: entrepreneurColor },
         uCrestY: { value: crestY },
         uRadius: { value: radius },
-        uIsLow: { value: isLow ? 1.0 : 0.0 },
         uTime: { value: 0.0 },
       },
       vertexShader,
@@ -279,16 +333,16 @@ export default function PlanetHorizon() {
 
 /* Separated into its own component so useFrame can run inside PlanetHorizon's render tree */
 function PlanetScene({ terrainGeometry, material, materialRef, crestY, planetRadius, zPos }) {
-  // Simulate planetary rotation by scrolling surface noise in the shader
   useFrame((_, delta) => {
     if (materialRef.current?.uniforms?.uTime) {
-      materialRef.current.uniforms.uTime.value += Math.min(delta, 0.033) * 0.12;
+      materialRef.current.uniforms.uTime.value =
+        (materialRef.current.uniforms.uTime.value + Math.min(delta, 0.033) * 0.12) %
+        TERRAIN_TILE_W;
     }
   });
 
   return (
     <group>
-      {/* ── Single Unified Planet for Desktop and Mobile ── */}
       <mesh
         geometry={terrainGeometry}
         position={[0, 0, 0]}
@@ -297,7 +351,6 @@ function PlanetScene({ terrainGeometry, material, materialRef, crestY, planetRad
         <primitive object={material} ref={materialRef} attach="material" />
       </mesh>
 
-      {/* ── Classical Roman Inscription Engraved on the Planet Slope ── */}
       <PlanetInscription
         crestY={crestY}
         planetRadius={planetRadius}

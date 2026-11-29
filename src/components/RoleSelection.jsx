@@ -1,21 +1,24 @@
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { Suspense, lazy, useEffect, useState, useRef } from 'react';
-import { AdaptiveDpr, AdaptiveEvents } from '@react-three/drei';
 import PortalGateway from './3d/PortalGateway';
 import ParticleField from './3d/ParticleField';
 import PlanetHorizon from './3d/PlanetHorizon';
 import useStore from '../store/useStore';
+import { getTierDpr } from '../hooks/useDeviceDetect';
 import animatedLogo from '../assets/logo-animated.svg';
 import './RoleSelection.css';
 
 const PostProcessingEffects = lazy(() => import('./3d/PostProcessing'));
 
-// Real-Time FPS Watchdog: dynamically steps down quality if device struggles
+const TIER_RANK = { low: 0, medium: 1, high: 2 };
+
+// Real-Time FPS Watchdog: steps down quality swiftly when struggling without oscillating past hardware ceiling
 function FpsAdaptiveController() {
-  const { performance: r3fPerformance } = useThree();
   const setDeviceTier = useStore((s) => s.setDeviceTier);
   const deviceTier = useStore((s) => s.deviceTier);
-  const frameTimesRef = useRef([]);
+  const initialDeviceTier = useStore((s) => s.initialDeviceTier);
+  const frameSumRef = useRef(0);
+  const frameCountRef = useRef(0);
   const consecutiveLowFpsCount = useRef(0);
   const consecutiveHighFpsCount = useRef(0);
   const mountTimeRef = useRef(null);
@@ -26,30 +29,27 @@ function FpsAdaptiveController() {
     if (mountTimeRef.current === null) {
       mountTimeRef.current = now;
     }
-    // Skip FPS measurement during the first 4 seconds to allow shader compilation & scene setup
-    if (now - mountTimeRef.current < 4000) return;
+    // Brief warmup for shader compilation & initial arrival settle
+    if (now - mountTimeRef.current < 1500) return;
 
-    // Ignore frames caused by tab switching or background freezes (> 150ms)
+    // Ignore frames caused by tab switching or background stalls (> 150ms)
     if (delta > 0.15) return;
 
-    frameTimesRef.current.push(delta);
-    if (frameTimesRef.current.length >= 60) {
-      let sum = 0;
-      for (let i = 0; i < frameTimesRef.current.length; i++) {
-        sum += frameTimesRef.current[i];
-      }
-      const avgFps = 60 / sum;
-      frameTimesRef.current = [];
+    frameSumRef.current += delta;
+    frameCountRef.current += 1;
 
-      // Cooldown: wait 6 seconds after a tier change before evaluating again
-      if (now - lastTierChangeRef.current < 6000) return;
+    if (frameCountRef.current >= 30) {
+      const avgFps = frameCountRef.current / frameSumRef.current;
+      frameSumRef.current = 0;
+      frameCountRef.current = 0;
 
-      // Only downgrade if FPS is genuinely struggling (< 28 FPS) for 4 consecutive batches (~8-10s)
-      if (avgFps < 28) {
+      // Cooldown after a tier switch so WebGL settles cleanly
+      if (now - lastTierChangeRef.current < 5000) return;
+
+      if (avgFps < 32) {
         consecutiveLowFpsCount.current++;
         consecutiveHighFpsCount.current = 0;
-        if (consecutiveLowFpsCount.current >= 4) {
-          r3fPerformance.regress();
+        if (consecutiveLowFpsCount.current >= 2) {
           if (deviceTier === 'high') {
             setDeviceTier('medium');
           } else if (deviceTier === 'medium') {
@@ -58,11 +58,10 @@ function FpsAdaptiveController() {
           consecutiveLowFpsCount.current = 0;
           lastTierChangeRef.current = now;
         }
-      } else if (avgFps > 50) {
+      } else if (avgFps > 55 && TIER_RANK[deviceTier] < TIER_RANK[initialDeviceTier]) {
         consecutiveLowFpsCount.current = 0;
-        // Recovery: if FPS stays smooth (> 50 FPS) for 3 consecutive batches, upgrade tier back
         consecutiveHighFpsCount.current++;
-        if (consecutiveHighFpsCount.current >= 3) {
+        if (consecutiveHighFpsCount.current >= 5) {
           if (deviceTier === 'low') {
             setDeviceTier('medium');
           } else if (deviceTier === 'medium') {
@@ -132,7 +131,7 @@ export default function RoleSelection() {
   }, []);
 
   // Tier-adaptive DPR: clamp aggressively on weak devices
-  const dpr = deviceTier === 'low' ? 1 : deviceTier === 'medium' ? [1, 1.5] : [1, 2];
+  const dpr = getTierDpr(deviceTier);
 
   return (
     <div className={`role-selection ${isTransitioning ? 'transitioning' : 'entrance-fade'}`}>
@@ -144,10 +143,9 @@ export default function RoleSelection() {
             dpr={dpr}
             frameloop={isTabHidden ? 'never' : 'always'}
             flat={deviceTier === 'low'}
-            performance={{ min: 0.5 }}
             style={{ width: '100%', height: '100%', display: 'block' }}
             gl={{
-              antialias: deviceTier !== 'low',
+              antialias: false,
               alpha: true,
               powerPreference: 'high-performance',
               stencil: false,
@@ -173,8 +171,6 @@ export default function RoleSelection() {
               canvasEl.addEventListener('webglcontextrestored', onRestored, false);
             }}
           >
-            <AdaptiveDpr pixelated={false} />
-            <AdaptiveEvents />
             <FpsAdaptiveController />
             <Suspense fallback={null}>
               <ParticleField />

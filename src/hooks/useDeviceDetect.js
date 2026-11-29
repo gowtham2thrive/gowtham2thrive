@@ -1,3 +1,9 @@
+export function getTierDpr(deviceTier) {
+  if (deviceTier === 'low') return 1;
+  if (deviceTier === 'medium') return [1, 1.25];
+  return [1, 2];
+}
+
 export function detectDeviceTier() {
   const hardwareConcurrency =
     typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4;
@@ -22,6 +28,7 @@ export function detectDeviceTier() {
   try {
     const testCanvas = document.createElement('canvas');
     const gl =
+      testCanvas.getContext('webgl2') ||
       testCanvas.getContext('webgl') ||
       testCanvas.getContext('experimental-webgl');
 
@@ -31,15 +38,15 @@ export function detectDeviceTier() {
         const renderer = (
           gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || ''
         ).toLowerCase();
-        if (/swiftshader|llvmpipe|software|mesa/i.test(renderer)) {
+        if (/swiftshader|llvmpipe|software|mesa|microsoft basic render|warp/i.test(renderer)) {
           isSoftwareRenderer = true;
         } else if (
-          /intel.*(hd|uhd)\s*(graphics)?\s*(2000|3000|4000|500|505|510|515|520|530|600|605|610|615|620)/i.test(
+          (!/iris|arc/i.test(renderer) && /intel.*(hd|uhd)\s*graphics/i.test(renderer)) ||
+          /mali-(400|450|t6|t7|t8|g31|g51|g52|g57|g68)/i.test(renderer) ||
+          /adreno\s*(\(tm\)\s*)?(2|3|4|505|506|508|509|510|512|530|610|612|616|618|619|620)/i.test(
             renderer
           ) ||
-          /mali-(400|450|t6|t7|t8|g31|g51|g52)/i.test(renderer) ||
-          /adreno\s*(2|3|4|505|506|508|509|610|612|616)/i.test(renderer) ||
-          /powervr/i.test(renderer)
+          /powervr|virgl/i.test(renderer)
         ) {
           isBudgetGpu = true;
         }
@@ -62,7 +69,7 @@ export function detectDeviceTier() {
     prefersReducedMotion ||
     isLowEndHardware ||
     isSoftwareRenderer ||
-    (isPhysicalMobile && hardwareConcurrency <= 4)
+    (isPhysicalMobile && (hardwareConcurrency <= 4 || deviceMemory <= 3))
   ) {
     return 'low';
   }

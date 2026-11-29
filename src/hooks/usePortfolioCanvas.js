@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import useStore from '../store/useStore';
+import { getTierDpr } from './useDeviceDetect';
 
 export default function usePortfolioCanvas() {
   const deviceTier = useStore((s) => s.deviceTier);
@@ -8,7 +9,7 @@ export default function usePortfolioCanvas() {
   const canvasElRef = useRef(null);
   const contextLostHandlerRef = useRef(null);
 
-  const dpr = deviceTier === 'low' ? 1 : deviceTier === 'medium' ? [1, 1.5] : [1, 2];
+  const dpr = getTierDpr(deviceTier);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsEntering(false), 700);

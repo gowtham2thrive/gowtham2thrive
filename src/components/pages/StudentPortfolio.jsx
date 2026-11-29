@@ -28,7 +28,7 @@ export default function StudentPortfolio() {
         <Canvas
           camera={{ position: [0, 0, 15], fov: 60 }}
           dpr={dpr}
-          frameloop={isTabHidden ? 'never' : 'always'}
+          frameloop={isTabHidden ? 'never' : 'demand'}
           flat
           style={{ width: '100%', height: '100%', display: 'block' }}
           gl={{

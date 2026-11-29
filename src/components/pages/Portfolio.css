@@ -334,3 +334,19 @@
     padding: 1rem 0.8rem;
   }
 }
+
+/* Lighter glass blur radius on low-tier GPUs to preserve smooth scrolling without losing glass look */
+:root[data-device-tier="low"] .portfolio-card,
+:root[data-device-tier="low"] .experience-card,
+:root[data-device-tier="low"] .leadership-card,
+:root[data-device-tier="low"] .volunteering-card,
+:root[data-device-tier="low"] .publication-featured-card {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  background: rgba(12, 16, 36, 0.78);
+}
+
+:root[data-device-tier="low"] .navbar-switch-btn {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { detectDeviceTier } from '../hooks/useDeviceDetect';
 
 // Shared mouse/touch position — mutable ref avoids re-renders on every interaction
 const sharedMouse = { x: 0, y: 0 };
@@ -127,6 +128,14 @@ const removeStoredRole = () => {
   }
 };
 
+function applyDeviceTierAttr(tier) {
+  if (typeof document === 'undefined') return;
+  document.documentElement.dataset.deviceTier = tier;
+}
+
+const initialDeviceTier = detectDeviceTier();
+applyDeviceTierAttr(initialDeviceTier);
+
 const initialRole = getStoredRole();
 if (initialRole) {
   applyRoleTheme(initialRole);
@@ -165,9 +174,13 @@ const useStore = create((set, get) => ({
     }, 380);
   },
 
-  // Device tier for adaptive quality ('high' | 'medium' | 'low')
-  deviceTier: 'high',
-  setDeviceTier: (tier) => set({ deviceTier: tier }),
+  // Hardware-detected ceiling and runtime adaptive tier ('high' | 'medium' | 'low')
+  initialDeviceTier,
+  deviceTier: initialDeviceTier,
+  setDeviceTier: (tier) => {
+    applyDeviceTierAttr(tier);
+    set({ deviceTier: tier });
+  },
 
   // Transition state (for portal warp effect entering a role)
   isTransitioning: false,

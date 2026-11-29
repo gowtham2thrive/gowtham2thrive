@@ -17,8 +17,9 @@ const GlowDiscShader = {
     void main() {
       vec2 center = vec2(0.5);
       float r = length(vUv - center) * 2.0;
-      float alpha = pow(max(0.0, 1.0 - r), 2.5) * uOpacity;
-      vec3 col = uColor * (1.0 + (1.0 - r) * 0.5);
+      float d = max(0.0, 1.0 - r);
+      float alpha = d * d * sqrt(max(d, 0.0001)) * uOpacity;
+      vec3 col = uColor * (1.0 + d * 0.5);
       gl_FragColor = vec4(col, alpha);
     }
   `,
@@ -29,10 +30,11 @@ export default function GlowDisc({
   color = '#ffb800',
   radius = 3.0,
   opacity = 0.15,
-  segments = 40,
+  segments = 28,
   position = [0, 0, -0.1],
+  matRef: externalMatRef,
 }) {
-  const matRef = useRef();
+  const internalMatRef = useRef();
 
   const material = useMemo(() => {
     return new THREE.ShaderMaterial({
@@ -56,11 +58,17 @@ export default function GlowDisc({
   );
 
   useEffect(() => {
-    if (matRef.current?.uniforms?.uColor) {
-      matRef.current.uniforms.uColor.value.set(color);
+    if (externalMatRef) {
+      externalMatRef.current = material;
     }
-    if (matRef.current?.uniforms?.uOpacity) {
-      matRef.current.uniforms.uOpacity.value = opacity;
+  }, [externalMatRef, material]);
+
+  useEffect(() => {
+    if (internalMatRef.current?.uniforms?.uColor) {
+      internalMatRef.current.uniforms.uColor.value.set(color);
+    }
+    if (internalMatRef.current?.uniforms?.uOpacity) {
+      internalMatRef.current.uniforms.uOpacity.value = opacity;
     }
   }, [color, opacity]);
 
@@ -73,7 +81,7 @@ export default function GlowDisc({
 
   return (
     <mesh position={position} geometry={geometry}>
-      <primitive object={material} ref={matRef} attach="material" />
+      <primitive object={material} ref={internalMatRef} attach="material" />
     </mesh>
   );
 }
