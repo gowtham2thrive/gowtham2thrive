@@ -3,36 +3,6 @@
    ============================================ */
 
 /* ── PROJECTS ── */
-.project-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 2rem 0;
-}
-
-.filter-btn {
-  padding: 0.4rem 1rem;
-  font-family: 'Inter', sans-serif;
-  font-size: 0.8rem;
-  color: rgba(224, 224, 255, 0.5);
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 999px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.filter-btn.active {
-  color: #00f0ff;
-  background: rgba(0, 240, 255, 0.08);
-  border-color: rgba(0, 240, 255, 0.25);
-}
-
-.filter-btn:hover:not(.active) {
-  border-color: rgba(255, 255, 255, 0.12);
-  color: rgba(224, 224, 255, 0.8);
-}
-
 .projects-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
@@ -153,46 +123,6 @@
   transform: scale(1.03);
 }
 
-.project-preview-body {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  z-index: 1;
-}
-
-.project-code-snippet {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: clamp(0.68rem, 0.9vw, 0.76rem);
-  color: rgba(230, 235, 255, 0.9);
-  background: rgba(5, 5, 20, 0.75);
-  padding: 0.4rem 0.65rem;
-  border-radius: 7px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-  width: 100%;
-  text-align: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.project-featured-badge {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  padding: 0.25rem 0.75rem;
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 0.65rem;
-  font-weight: 600;
-  color: #00f0ff;
-  background: rgba(0, 240, 255, 0.1);
-  border: 1px solid rgba(0, 240, 255, 0.2);
-  border-radius: 999px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
 .project-info {
   padding: 1.25rem;
   flex: 1;
@@ -261,26 +191,6 @@
   color: #ffffff;
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
-}
-
-.project-link {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 0.8rem;
-  color: #00f0ff;
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.project-link:hover {
-  text-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
-}
-
-.project-link.ghost {
-  color: rgba(224, 224, 255, 0.5);
-}
-
-.project-link.ghost:hover {
-  color: #00f0ff;
 }
 
 /* ── PUBLICATIONS & RESEARCH ── */
@@ -443,36 +353,6 @@
   line-height: 1.7;
   color: rgba(224, 224, 255, 0.72);
   margin: 0 0 1.75rem 0;
-}
-
-/* Metadata Specifications Strip */
-.publication-specs-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-  margin-bottom: 1.75rem;
-}
-
-.pub-spec-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 0.35rem 0.75rem;
-  border-radius: 8px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.74rem;
-}
-
-.pub-spec-label {
-  color: rgba(224, 224, 255, 0.45);
-  font-weight: 500;
-}
-
-.pub-spec-val {
-  color: #ffffff;
-  font-weight: 600;
 }
 
 /* Action Buttons */
@@ -715,24 +595,6 @@
 
   .project-links {
     gap: 0.5rem;
-  }
-
-  .project-link {
-    flex: 1 1 auto;
-    justify-content: center;
-    min-height: 42px;
-    padding: 0.5rem 0.85rem;
-    font-size: 0.78rem;
-  }
-
-  .project-code-snippet {
-    display: block;
-    overflow-x: auto;
-    white-space: nowrap;
-    -webkit-overflow-scrolling: touch;
-    max-width: 100%;
-    font-size: 0.72rem;
-    padding: 0.4rem 0.6rem;
   }
 }
 

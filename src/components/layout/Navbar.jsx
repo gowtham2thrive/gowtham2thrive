@@ -8,10 +8,8 @@ export default function Navbar() {
   const isSwitchingPath = useStore((s) => s.isSwitchingPath);
 
   const [hidden, setHidden] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const lastScrollY = useRef(0);
   const hiddenRef = useRef(false);
-  const scrolledRef = useRef(false);
 
   // Navbar show/hide on scroll
   useEffect(() => {
@@ -20,15 +18,10 @@ export default function Navbar() {
     const onScroll = () => {
       const currentScrollY = window.scrollY;
       const isDown = currentScrollY > lastScrollY.current && currentScrollY > 100;
-      const isScrolled = currentScrollY > 50;
 
       if (hiddenRef.current !== isDown) {
         hiddenRef.current = isDown;
         setHidden(isDown);
-      }
-      if (scrolledRef.current !== isScrolled) {
-        scrolledRef.current = isScrolled;
-        setScrolled(isScrolled);
       }
       lastScrollY.current = currentScrollY;
       ticking = false;
@@ -51,9 +44,8 @@ export default function Navbar() {
   };
 
   return (
-    <nav className={`navbar ${hidden ? 'hidden' : ''} ${scrolled ? 'scrolled' : ''}`}>
+    <nav className={`navbar ${hidden ? 'hidden' : ''}`}>
       <div className="navbar-inner">
-        {/* Switch Role button */}
         <div className="navbar-actions">
           <button
             type="button"

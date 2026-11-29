@@ -3,6 +3,7 @@ import { useThree, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import useStore from '../../store/useStore';
 import PlanetInscription from './PlanetInscription';
+import { getPortalLayout } from './sceneUtils';
 
 // ── Ultra-Fast, High-Performance Procedural Lunar Noise GLSL ──
 // Zero loops, zero cell stepping, C1 continuous smooth lunar surface
@@ -161,7 +162,7 @@ export default function PlanetHorizon() {
   const deviceTier = useStore((s) => s.deviceTier);
   const materialRef = useRef();
 
-  const isMobile = size.width < 768 || viewport.width < 8.2;
+  const { isMobile, portalSpacing, portalY } = getPortalLayout(size, viewport);
   const isLow = deviceTier === 'low';
 
   // Single unified planet for ALL devices (desktop, tablet, mobile)
@@ -213,14 +214,6 @@ export default function PlanetHorizon() {
   }, [terrainGeometry]);
 
   // Unified side-by-side light positions matching the side-by-side portals
-  const isMedium = !isMobile && (size.width < 1024 || viewport.width < 12);
-  const portalSpacing = isMobile
-    ? Math.min(viewport.width * 0.24, 1.65)
-    : isMedium
-      ? Math.min(3.0, Math.max(2.2, viewport.width * 0.20))
-      : Math.min(3.5, Math.max(2.6, viewport.width * 0.22));
-  const portalY = isMobile ? 1.65 : isMedium ? 1.2 : 1.05;
-
   const studentLightPos = useMemo(
     () => new THREE.Vector3(-portalSpacing, portalY, 0.5),
     // eslint-disable-next-line react-hooks/exhaustive-deps

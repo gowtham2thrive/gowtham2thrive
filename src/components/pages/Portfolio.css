@@ -37,17 +37,13 @@
 /* Smooth content fade on exit without affecting fixed overlay */
 .portfolio-main,
 .navbar,
-.scroll-progress,
-.back-to-top-btn,
-.footer {
+.scroll-progress {
   transition: opacity 0.35s cubic-bezier(0.2, 0.9, 0.3, 1), transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
 .portfolio.switching-out .portfolio-main,
 .portfolio.switching-out .navbar,
-.portfolio.switching-out .scroll-progress,
-.portfolio.switching-out .back-to-top-btn,
-.portfolio.switching-out .footer {
+.portfolio.switching-out .scroll-progress {
   opacity: 0;
   transform: translate3d(0, 0, 0) scale(0.985);
   will-change: opacity, transform;
@@ -288,12 +284,6 @@
   border: 1px solid rgba(0, 240, 255, 0.15);
   border-radius: 999px;
   letter-spacing: 0.03em;
-}
-
-.entrepreneur-portfolio .tag {
-  color: var(--color-entrepreneur-primary, #ffb800);
-  background: rgba(255, 184, 0, 0.05);
-  border-color: rgba(255, 184, 0, 0.15);
 }
 
 /* ── Scroll reveal ── */

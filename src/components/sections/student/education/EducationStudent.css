@@ -196,15 +196,4 @@
   .timeline-line {
     left: -1.6rem;
   }
-
-  .timeline-milestone-node {
-    width: 24px;
-    height: 24px;
-    left: -11px;
-    top: 16px;
-  }
-
-  .timeline-node-index {
-    font-size: 0.58rem;
-  }
 }

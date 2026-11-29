@@ -1,60 +1,28 @@
-import { useEffect, useRef } from 'react';
-import profilePic from '../../../../assets/Gowtham-Kondapalli.jpg';
 import HeroStats from './HeroStats';
 import './HeroStudent.css';
 
+const STATS = [
+  { number: '8+', label: 'Projects Built' },
+  { number: '5+', label: 'Years of Coding' },
+  { number: '1+', label: 'Events Organized' },
+  { number: '1+', label: 'Publications' },
+];
+
 export default function HeroStudent() {
-  const heroRef = useRef(null);
-
-  const stats = [
-    { number: '8+', label: 'Projects Built' },
-    { number: '5+', label: 'Years of Coding' },
-    { number: '1+', label: 'Events Organized' },
-    { number: '1+', label: 'Publications' },
-  ];
-
-  useEffect(() => {
-    const el = heroRef.current;
-    if (!el) return;
-
-    let ticking = false;
-    let targetX = 0;
-    let targetY = 0;
-
-    const updateParallax = () => {
-      el.style.setProperty('--mouse-x', `${targetX}px`);
-      el.style.setProperty('--mouse-y', `${targetY}px`);
-      ticking = false;
-    };
-
-    const handleMouseMove = (e) => {
-      targetX = (e.clientX / (window.innerWidth || 1920) - 0.5) * 16;
-      targetY = (e.clientY / (window.innerHeight || 1080) - 0.5) * 16;
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(updateParallax);
-      }
-    };
-
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
-
   return (
-    <section className="portfolio-section hero-section" id="about" ref={heroRef}>
+    <section className="portfolio-section hero-section" id="about">
       <div id="hero" className="hero-anchor-target" />
 
       <div className="portfolio-section-inner hero-container">
         {/* Main Grid: Left = Profile Picture, Right = Info & About Me */}
         <div className="hero-grid">
-          {/* Left Column — Gowtham's Profile Picture */}
           <div className="hero-profile-col">
             <div className="hero-profile-wrapper">
               <div className="about-avatar-ring" />
               <div className="about-avatar-ring outer-ring" />
               <div className="hero-profile-avatar">
                 <img
-                  src={profilePic}
+                  src="/Gowtham-Kondapalli.jpeg"
                   alt="Gowtham Kondapalli"
                   className="hero-profile-img"
                 />
@@ -62,7 +30,6 @@ export default function HeroStudent() {
             </div>
           </div>
 
-          {/* Right Column — Headline & About Me Bio */}
           <div className="hero-content">
             <h1 className="hero-name">
               <span className="hero-greeting">Hello, I'm</span>
@@ -77,7 +44,7 @@ export default function HeroStudent() {
         </div>
 
         {/* Integrated Stats Row */}
-        <HeroStats stats={stats} />
+        <HeroStats stats={STATS} />
 
         {/* Bottom Actions: View My Work & Get In Touch */}
         <div className="hero-bottom-actions">

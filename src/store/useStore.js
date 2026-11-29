@@ -19,10 +19,14 @@ function attachInteractionListeners() {
   updateDims();
 
   // Desktop mouse parallax
-  window.addEventListener('mousemove', (e) => {
-    sharedMouse.x = (e.clientX / winWidth - 0.5) * 2;
-    sharedMouse.y = (e.clientY / winHeight - 0.5) * 2;
-  }, { passive: true });
+  window.addEventListener(
+    'mousemove',
+    (e) => {
+      sharedMouse.x = (e.clientX / winWidth - 0.5) * 2;
+      sharedMouse.y = (e.clientY / winHeight - 0.5) * 2;
+    },
+    { passive: true }
+  );
 
   // Mobile/tablet touch parallax
   let touchDecayAnim = null;
@@ -42,17 +46,21 @@ function attachInteractionListeners() {
     touchDecayAnim = requestAnimationFrame(decay);
   };
 
-  window.addEventListener('touchmove', (e) => {
-    if (touchDecayAnim) {
-      cancelAnimationFrame(touchDecayAnim);
-      touchDecayAnim = null;
-    }
-    if (e.touches.length > 0) {
-      const touch = e.touches[0];
-      sharedMouse.x = (touch.clientX / winWidth - 0.5) * 2;
-      sharedMouse.y = (touch.clientY / winHeight - 0.5) * 2;
-    }
-  }, { passive: true });
+  window.addEventListener(
+    'touchmove',
+    (e) => {
+      if (touchDecayAnim) {
+        cancelAnimationFrame(touchDecayAnim);
+        touchDecayAnim = null;
+      }
+      if (e.touches.length > 0) {
+        const touch = e.touches[0];
+        sharedMouse.x = (touch.clientX / winWidth - 0.5) * 2;
+        sharedMouse.y = (touch.clientY / winHeight - 0.5) * 2;
+      }
+    },
+    { passive: true }
+  );
 
   window.addEventListener('touchend', startDecay, { passive: true });
   window.addEventListener('touchcancel', startDecay, { passive: true });
@@ -60,6 +68,32 @@ function attachInteractionListeners() {
 attachInteractionListeners();
 
 export { sharedMouse };
+
+const ROLE_THEMES = {
+  student: {
+    primary: '#00f0ff',
+    secondary: '#0088ff',
+    glow: 'rgba(0, 240, 255, 0.4)',
+    gradient: 'linear-gradient(135deg, #00f0ff, #0088ff)',
+  },
+  entrepreneur: {
+    primary: '#ffb800',
+    secondary: '#ff6b00',
+    glow: 'rgba(255, 184, 0, 0.4)',
+    gradient: 'linear-gradient(135deg, #ffb800, #ff6b00)',
+  },
+};
+
+function applyRoleTheme(role) {
+  if (typeof document === 'undefined') return;
+  const theme = ROLE_THEMES[role];
+  if (!theme) return;
+  const root = document.documentElement;
+  root.style.setProperty('--color-accent-primary', theme.primary);
+  root.style.setProperty('--color-accent-secondary', theme.secondary);
+  root.style.setProperty('--color-accent-glow', theme.glow);
+  root.style.setProperty('--color-accent-gradient', theme.gradient);
+}
 
 // Safe storage helpers that gracefully handle restricted or disabled localStorage
 const getStoredRole = () => {
@@ -93,33 +127,18 @@ const removeStoredRole = () => {
   }
 };
 
+const initialRole = getStoredRole();
+if (initialRole) {
+  applyRoleTheme(initialRole);
+}
+
 const useStore = create((set, get) => ({
-  // Role selection
-  selectedRole: getStoredRole(),
+  selectedRole: initialRole,
   recentSwitchRole: null, // Role just switched from (powers smooth arrival in RoleSelection)
   setSelectedRole: (role) => {
     setStoredRole(role);
+    applyRoleTheme(role);
     set({ selectedRole: role, recentSwitchRole: null });
-
-    // Update CSS variables based on role
-    if (typeof document !== 'undefined') {
-      const root = document.documentElement;
-      if (role === 'student') {
-        root.style.setProperty('--color-accent-primary', '#00f0ff');
-        root.style.setProperty('--color-accent-secondary', '#0088ff');
-        root.style.setProperty('--color-accent-glow', 'rgba(0, 240, 255, 0.4)');
-        root.style.setProperty('--color-accent-gradient', 'linear-gradient(135deg, #00f0ff, #0088ff)');
-      } else if (role === 'entrepreneur') {
-        root.style.setProperty('--color-accent-primary', '#ffb800');
-        root.style.setProperty('--color-accent-secondary', '#ff6b00');
-        root.style.setProperty('--color-accent-glow', 'rgba(255, 184, 0, 0.4)');
-        root.style.setProperty('--color-accent-gradient', 'linear-gradient(135deg, #ffb800, #ff6b00)');
-      }
-    }
-  },
-  clearRole: () => {
-    removeStoredRole();
-    set({ selectedRole: null, isSwitchingPath: false, recentSwitchRole: null });
   },
 
   // Smooth outcoming transition when switching path
@@ -130,7 +149,6 @@ const useStore = create((set, get) => ({
     set({
       isSwitchingPath: true,
       recentSwitchRole: currentRole,
-      isMobileMenuOpen: false,
     });
 
     setTimeout(() => {
@@ -147,14 +165,9 @@ const useStore = create((set, get) => ({
     }, 380);
   },
 
-  // Device tier for adaptive quality
-  deviceTier: 'high', // 'high' | 'medium' | 'low'
+  // Device tier for adaptive quality ('high' | 'medium' | 'low')
+  deviceTier: 'high',
   setDeviceTier: (tier) => set({ deviceTier: tier }),
-
-  // Mobile menu
-  isMobileMenuOpen: false,
-  setMobileMenuOpen: (open) => set({ isMobileMenuOpen: open }),
-  toggleMobileMenu: () => set((state) => ({ isMobileMenuOpen: !state.isMobileMenuOpen })),
 
   // Transition state (for portal warp effect entering a role)
   isTransitioning: false,

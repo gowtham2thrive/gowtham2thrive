@@ -60,7 +60,7 @@ export default function CertificateLightboxModal({
       >
         <img
           src={currentCert.image}
-          alt={`Blood Donation Certificate ${activeIndex + 1}`}
+          alt={currentCert.alt || `Blood Donation Certificate ${activeIndex + 1}`}
           className="pure-lightbox-img"
         />
         <div className="pure-lightbox-bottom-bar">

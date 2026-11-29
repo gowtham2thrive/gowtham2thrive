@@ -1,58 +1,20 @@
-import { useEffect, useRef, useState, Suspense } from 'react';
+import { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import ParticleField from '../3d/ParticleField';
 import AsteroidObject from '../3d/AsteroidObject';
 import EntrepreneurPlaceholder from '../sections/entrepreneur/EntrepreneurPlaceholder';
 import Navbar from '../layout/Navbar';
 import useStore from '../../store/useStore';
+import usePortfolioCanvas from '../../hooks/usePortfolioCanvas';
 import './Portfolio.css';
 
 export default function EntrepreneurPortfolio() {
-  const containerRef = useRef(null);
-  const deviceTier = useStore((s) => s.deviceTier);
   const isSwitchingPath = useStore((s) => s.isSwitchingPath);
-  const [isEntering, setIsEntering] = useState(true);
-  const [isTabHidden, setIsTabHidden] = useState(false);
-
-  const dpr = deviceTier === 'low' ? 1 : deviceTier === 'medium' ? [1, 1.5] : [1, 2];
-
-  // Hyperspace arrival deceleration settle
-  useEffect(() => {
-    const timer = setTimeout(() => setIsEntering(false), 700);
-    return () => clearTimeout(timer);
-  }, []);
-
-  // Pause rendering when tab is hidden to save GPU and battery
-  useEffect(() => {
-    const handleVisibilityChange = () => setIsTabHidden(document.hidden);
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, []);
-
-  useEffect(() => {
-    // Apply entrepreneur accent colors
-    const root = document.documentElement;
-    root.style.setProperty('--color-accent-primary', '#ffb800');
-    root.style.setProperty('--color-accent-secondary', '#ff6b00');
-    root.style.setProperty('--color-accent-glow', 'rgba(255, 184, 0, 0.4)');
-    root.style.setProperty('--color-accent-gradient', 'linear-gradient(135deg, #ffb800, #ff6b00)');
-  }, []);
-
-  const canvasElRef = useRef(null);
-  const contextLostHandlerRef = useRef(null);
-
-  useEffect(() => {
-    return () => {
-      if (canvasElRef.current && contextLostHandlerRef.current) {
-        canvasElRef.current.removeEventListener('webglcontextlost', contextLostHandlerRef.current, false);
-      }
-    };
-  }, []);
+  const { deviceTier, dpr, isEntering, isTabHidden, handleCanvasCreated } = usePortfolioCanvas();
 
   return (
     <div
       className={`portfolio entrepreneur-portfolio ${isEntering ? 'entrance-hyperspace' : ''} ${isSwitchingPath ? 'switching-out' : ''}`}
-      ref={containerRef}
     >
       {/* Background 3D canvas */}
       <div className="portfolio-canvas">
@@ -69,13 +31,7 @@ export default function EntrepreneurPortfolio() {
             stencil: false,
             depth: true,
           }}
-          onCreated={({ gl }) => {
-            const onLost = (e) => e.preventDefault();
-            const canvasEl = gl.domElement;
-            canvasElRef.current = canvasEl;
-            contextLostHandlerRef.current = onLost;
-            canvasEl.addEventListener('webglcontextlost', onLost, false);
-          }}
+          onCreated={handleCanvasCreated}
         >
           <Suspense fallback={null}>
             <ParticleField />

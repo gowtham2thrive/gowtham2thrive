@@ -1,6 +1,8 @@
-refernce data
 .git
 .github
+scripts
+README.md
+loc_badge.svg
 *.log
 .DS_Store
 Thumbs.db

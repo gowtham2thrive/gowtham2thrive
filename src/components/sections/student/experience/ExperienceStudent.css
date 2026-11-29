@@ -167,8 +167,7 @@
   }
 }
 
-.exp-period-pill,
-.exp-duration-pill {
+.exp-period-pill {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.7rem;
   color: rgba(224, 224, 255, 0.8);

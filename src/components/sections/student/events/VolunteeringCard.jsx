@@ -19,15 +19,11 @@ export default function VolunteeringCard({ item, index, onOpenCertificates }) {
             className="volunteering-icon-wrap"
             style={{ borderColor: `${item.badgeColor}50` }}
           >
-            {item.logo ? (
-              <img
-                src={item.logo}
-                alt={`${item.organization} Logo`}
-                className="volunteering-logo-img"
-              />
-            ) : (
-              item.icon
-            )}
+            <img
+              src={item.logo}
+              alt={`${item.organization} Logo`}
+              className="volunteering-logo-img"
+            />
           </div>
           <div className="volunteering-meta">
             <span className="volunteering-role" style={{ color: item.badgeColor }}>

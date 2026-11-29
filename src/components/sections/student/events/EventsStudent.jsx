@@ -1,6 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
 import useScrollReveal from '../../../../hooks/useScrollReveal';
-import { RedCrossIcon, NssIcon } from '../../../common/Icons';
 import ircsLogo from '../../../../assets/IRCS.png';
 import nssLogo from '../../../../assets/NSS.png';
 import rotaryCertImg from '../../../../assets/gallery/blood-donation-rotary-2025.jpg';
@@ -13,29 +12,13 @@ import './EventsStudent.css';
 const bloodDonationCertificates = [
   {
     id: 'rotary-2025',
-    center: 'Rotary Blood Centre',
-    project: 'Rotary Club Visakha Port City · Camp at Narsipatnam',
-    date: '15 Aug 2025',
-    volume: '350 ml',
-    bloodGroup: 'A+ve',
-    donorName: 'K. Gowtham',
-    certType: 'Blood Donor Certificate (ISO 9001:2015)',
     image: rotaryCertImg,
-    pdfUrl: '/gallery/blood-donation-rotary-2025.pdf',
-    downloadName: 'K-Gowtham-Blood-Donation-Rotary-15-Aug-2025.pdf',
+    alt: 'Rotary Blood Centre Blood Donation Certificate (15 Aug 2025)',
   },
   {
     id: 'amma-2026',
-    center: 'Amma Blood Centre',
-    project: 'Venkey Birthday Celebrations · Gajuwaka, Visakhapatnam',
-    date: '31 Jul 2026',
-    volume: '350 ml',
-    bloodGroup: 'A+ve',
-    donorName: 'K. Gowtham',
-    certType: 'Certificate of Appreciation',
     image: ammaCertImg,
-    pdfUrl: '/gallery/blood-donation-amma-2026.pdf',
-    downloadName: 'K-Gowtham-Blood-Donation-Amma-31-Jul-2026.pdf',
+    alt: 'Amma Blood Centre Certificate of Appreciation (31 Jul 2026)',
   },
 ];
 
@@ -48,7 +31,6 @@ const volunteering = [
     description:
       'Regular voluntary blood donor and dedicated youth volunteer with my college Red Cross unit, actively supporting humanitarian health drives and blood donation camps.',
     logo: ircsLogo,
-    icon: <RedCrossIcon size={24} />,
     badgeColor: '#ff5c5c',
   },
   {
@@ -59,7 +41,6 @@ const volunteering = [
     description:
       'Active volunteer contributing to community welfare drives, youth empowerment initiatives, campus cleanliness, and social awareness campaigns.',
     logo: nssLogo,
-    icon: <NssIcon size={24} />,
     badgeColor: '#00f0ff',
   },
 ];
