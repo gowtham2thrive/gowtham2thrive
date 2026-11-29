@@ -13,7 +13,7 @@ import {
 const socials = [
   { name: 'GitHub', icon: <GithubIcon size={18} />, url: 'https://github.com/gowtham2thrive' },
   { name: 'LinkedIn', icon: <LinkedinIcon size={18} />, url: 'https://www.linkedin.com/in/gowtham2thrive' },
-  { name: 'X', icon: <TwitterIcon size={18} />, url: 'https://x.com/gowtham2thrive' },
+  { name: 'X', icon: <TwitterIcon size={18} />, url: 'https://x.com/gowthamasks' },
   { name: 'Threads', icon: <ThreadsIcon size={18} />, url: 'https://www.threads.com/@ask.gowtham' },
   { name: 'Instagram', icon: <InstagramIcon size={18} />, url: 'https://www.instagram.com/ask.gowtham' },
   { name: 'YouTube', icon: <YoutubeIcon size={18} />, url: 'https://www.youtube.com/@Ask.Gowtham' },
