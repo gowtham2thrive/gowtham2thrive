@@ -3,8 +3,9 @@ import re
 import time
 import requests
 
-USERNAME = os.environ.get("GITHUB_ACTOR", "gowtham2thrive")
+USERNAME = os.environ.get("GITHUB_ACTOR") or "gowtham2thrive"
 TOKEN = os.environ.get("GITHUB_TOKEN")
+REQUEST_TIMEOUT_SECONDS = 30
 
 if not TOKEN:
     print("Warning: No GITHUB_TOKEN provided. API limits will be restricted.")
@@ -20,7 +21,11 @@ def get_public_repos(username):
     page = 1
     while True:
         url = f"https://api.github.com/users/{username}/repos?per_page=100&page={page}"
-        response = requests.get(url, headers=headers)
+        try:
+            response = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS)
+        except requests.RequestException as exc:
+            print(f"Network error fetching repos: {exc}")
+            exit(1)
         if response.status_code != 200:
             print(f"Error fetching repos: {response.status_code} - {response.text}")
             exit(1)
@@ -40,8 +45,13 @@ def get_loc_for_repo(username, repo_name):
     url = f"https://api.github.com/repos/{username}/{repo_name}/stats/contributors"
     
     # Retry logic for 202 Accepted
-    for attempt in range(10):
-        response = requests.get(url, headers=headers)
+    max_attempts = 10
+    for attempt in range(max_attempts):
+        try:
+            response = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS)
+        except requests.RequestException as exc:
+            print(f"Network error for {repo_name}: {exc}")
+            exit(1)
         if response.status_code == 200:
             data = response.json()
             added = 0
@@ -57,8 +67,9 @@ def get_loc_for_repo(username, repo_name):
             return added, deleted
             
         elif response.status_code == 202:
-            print(f"202 Accepted for {repo_name}. Waiting...")
-            time.sleep(3)
+            if attempt < max_attempts - 1:
+                print(f"202 Accepted for {repo_name}. Waiting...")
+                time.sleep(3)
         elif response.status_code == 204:
             # 204 No Content means empty repository
             return 0, 0
@@ -154,7 +165,7 @@ def main():
     deleted_str = format_number(total_deleted)
     svg_content = render_loc_svg(added_str, deleted_str)
 
-    with open("loc_badge.svg", "w", encoding="utf-8") as f:
+    with open("loc_badge.svg", "w", encoding="utf-8", newline="\n") as f:
         f.write(svg_content)
     
     # Read the README
@@ -170,9 +181,18 @@ def main():
         f'  <!-- loc-badge-end -->'
     )
     
-    new_readme = re.sub(pattern, replacement, readme, flags=re.DOTALL)
+    new_readme, replacements = re.subn(
+        pattern,
+        lambda _: replacement,
+        readme,
+        count=1,
+        flags=re.DOTALL,
+    )
+    if replacements == 0:
+        print("Error: Could not find loc-badge markers in README.md.")
+        exit(1)
     
-    with open("README.md", "w", encoding="utf-8") as f:
+    with open("README.md", "w", encoding="utf-8", newline="\n") as f:
         f.write(new_readme)
         
     print("README.md has been updated.")
