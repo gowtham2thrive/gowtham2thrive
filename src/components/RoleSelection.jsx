@@ -5,7 +5,7 @@ import ParticleField from './3d/ParticleField';
 import PlanetHorizon from './3d/PlanetHorizon';
 import useStore from '../store/useStore';
 import { getTierDpr } from '../hooks/useDeviceDetect';
-import animatedLogo from '../assets/logo-animated.svg';
+import signatureLogo from '../assets/signature-white-animated.svg';
 import './RoleSelection.css';
 
 const PostProcessingEffects = lazy(() => import('./3d/PostProcessing'));
@@ -215,8 +215,8 @@ export default function RoleSelection() {
         <header className="role-selection-header">
           <div className="role-selection-logo-wrap" title="Gowtham Kondapalli | Portfolio">
             <img
-              src={animatedLogo}
-              alt="Gowtham Kondapalli Animated Logo"
+              src={signatureLogo}
+              alt="Gowtham Kondapalli Signature"
               className="role-selection-logo"
             />
           </div>

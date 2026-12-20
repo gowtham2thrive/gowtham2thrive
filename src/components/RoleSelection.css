@@ -200,46 +200,41 @@ body:has(.role-selection) {
   display: flex;
   align-items: center;
   gap: 0.85rem;
-  animation: rolesFadeInDown 1s ease 0.3s both;
+  animation: rolesHeaderFadeIn 0.35s ease both;
   z-index: 20;
   pointer-events: auto;
 }
 
 .role-selection-logo-wrap {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: radial-gradient(circle at center, rgba(20, 20, 45, 0.75) 0%, rgba(8, 8, 22, 0.6) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 0 16px -2px rgba(0, 240, 255, 0.3),
-              0 0 24px -2px rgba(255, 184, 0, 0.2),
-              inset 0 0 12px rgba(255, 255, 255, 0.04);
-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-              box-shadow 0.35s ease,
-              border-color 0.35s ease;
-  cursor: pointer;
+  justify-content: flex-start;
+  background: transparent;
+  border: none;
+  padding: 0;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  cursor: default;
   flex-shrink: 0;
 }
 
 .role-selection-logo-wrap:hover {
-  transform: scale(1.1);
-  border-color: rgba(255, 255, 255, 0.35);
-  box-shadow: 0 0 26px rgba(0, 240, 255, 0.5),
-              0 0 38px rgba(255, 184, 0, 0.4),
-              inset 0 0 16px rgba(255, 255, 255, 0.08);
+  transform: scale(1.03);
+}
+
+.role-selection-logo-wrap:hover .role-selection-logo {
+  opacity: 1;
+  filter: drop-shadow(0 2px 10px rgba(3, 0, 16, 0.85))
+         drop-shadow(0 0 16px rgba(255, 255, 255, 0.28));
 }
 
 .role-selection-logo {
-  width: 36px;
-  height: 36px;
+  width: auto;
+  height: clamp(44px, 5vw, 60px);
   display: block;
-  filter: drop-shadow(0 0 6px rgba(0, 240, 255, 0.4))
-         drop-shadow(0 0 10px rgba(255, 184, 0, 0.3));
+  opacity: 0.92;
+  filter: drop-shadow(0 2px 8px rgba(3, 0, 16, 0.75))
+         drop-shadow(0 0 10px rgba(255, 255, 255, 0.14));
+  transition: opacity 0.35s ease, filter 0.35s ease;
 }
 
 /* Warp chromatic burst overlay */
@@ -302,14 +297,12 @@ body:has(.role-selection) {
 }
 
 /* Animations */
-@keyframes rolesFadeInDown {
+@keyframes rolesHeaderFadeIn {
   from {
     opacity: 0;
-    transform: translateY(-20px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -458,7 +451,6 @@ body:has(.role-selection) {
   color: #ffb800;
 }
 
-:root[data-device-tier="low"] .role-selection-logo-wrap,
 :root[data-device-tier="low"] .fallback-card {
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
