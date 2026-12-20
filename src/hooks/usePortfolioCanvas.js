@@ -35,6 +35,13 @@ export default function usePortfolioCanvas() {
   }, []);
 
   const handleCanvasCreated = useCallback(({ gl }) => {
+    if (canvasElRef.current && contextLostHandlerRef.current) {
+      canvasElRef.current.removeEventListener(
+        'webglcontextlost',
+        contextLostHandlerRef.current,
+        false
+      );
+    }
     const onLost = (e) => e.preventDefault();
     const canvasEl = gl.domElement;
     canvasElRef.current = canvasEl;

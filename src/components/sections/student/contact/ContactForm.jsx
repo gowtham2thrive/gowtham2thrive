@@ -17,16 +17,40 @@ export default function ContactForm() {
     };
   }, []);
 
+  const scheduleIdleReset = (delayMs) => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      if (isMountedRef.current) setStatus('idle');
+    }, delayMs);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (status === 'sending') return;
 
+    const trimmedName = formData.name.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedMessage = formData.message.trim();
+
+    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
+      setStatus('error');
+      setErrorMessage('Please fill in your name, email, and message.');
+      scheduleIdleReset(6000);
+      return;
+    }
+
+    if (timerRef.current) clearTimeout(timerRef.current);
     setStatus('sending');
     setErrorMessage('');
 
     if (abortControllerRef.current) abortControllerRef.current.abort();
     const controller = new AbortController();
     abortControllerRef.current = controller;
+    let timedOut = false;
+    const requestTimeoutId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, 15000);
 
     try {
       const response = await fetch('https://formsubmit.co/ajax/gowtham.proworkspace@gmail.com', {
@@ -37,10 +61,10 @@ export default function ContactForm() {
           'Accept': 'application/json',
         },
         body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          message: formData.message,
-          _subject: `New Portfolio Message from ${formData.name}`,
+          name: trimmedName,
+          email: trimmedEmail,
+          message: trimmedMessage,
+          _subject: `New Portfolio Message from ${trimmedName}`,
           _template: 'table',
           _captcha: 'false',
         }),
@@ -50,26 +74,26 @@ export default function ContactForm() {
 
       if (!isMountedRef.current) return;
 
-      if (response.ok && (data.success === 'true' || data.success === true || response.status === 200)) {
+      if (response.ok && (data.success === 'true' || data.success === true)) {
         setStatus('success');
         setFormData({ name: '', email: '', message: '' });
-        if (timerRef.current) clearTimeout(timerRef.current);
-        timerRef.current = setTimeout(() => {
-          if (isMountedRef.current) setStatus('idle');
-        }, 6000);
+        scheduleIdleReset(6000);
       } else {
         throw new Error(data.message || 'Server returned an error');
       }
     } catch (err) {
-      if (err.name === 'AbortError') return;
+      if (err.name === 'AbortError' && !timedOut) return;
       console.error('Contact submission error:', err);
       if (!isMountedRef.current) return;
       setStatus('error');
-      setErrorMessage('Could not send message. Please try again in a moment.');
-      if (timerRef.current) clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => {
-        if (isMountedRef.current) setStatus('idle');
-      }, 8000);
+      setErrorMessage(
+        timedOut
+          ? 'Request timed out. Please try again in a moment.'
+          : 'Could not send message. Please try again in a moment.'
+      );
+      scheduleIdleReset(8000);
+    } finally {
+      clearTimeout(requestTimeoutId);
     }
   };
 

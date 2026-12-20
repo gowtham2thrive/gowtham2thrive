@@ -4,7 +4,8 @@ import PortalGateway from './3d/PortalGateway';
 import ParticleField from './3d/ParticleField';
 import PlanetHorizon from './3d/PlanetHorizon';
 import useStore from '../store/useStore';
-import { getTierDpr } from '../hooks/useDeviceDetect';
+import { getTierDpr, isWebGlAvailable } from '../hooks/useDeviceDetect';
+import CanvasErrorBoundary from './common/CanvasErrorBoundary';
 import signatureLogo from '../assets/signature-white-animated.svg';
 import './RoleSelection.css';
 
@@ -87,7 +88,7 @@ export default function RoleSelection() {
   const deviceTier = useStore((s) => s.deviceTier);
   const setSelectedRole = useStore((s) => s.setSelectedRole);
   const [isTabHidden, setIsTabHidden] = useState(false);
-  const [hasWebGlError, setHasWebGlError] = useState(false);
+  const [hasWebGlError, setHasWebGlError] = useState(() => !isWebGlAvailable());
   const canvasElRef = useRef(null);
   const contextHandlersRef = useRef(null);
   const isMountedRef = useRef(true);
@@ -138,47 +139,60 @@ export default function RoleSelection() {
       {/* 3D Canvas */}
       {!hasWebGlError ? (
         <div className="role-selection-canvas">
-          <Canvas
-            camera={{ position: [0, 0, 8], fov: 60 }}
-            dpr={dpr}
-            frameloop={isTabHidden ? 'never' : 'always'}
-            flat={deviceTier === 'low'}
-            style={{ width: '100%', height: '100%', display: 'block' }}
-            gl={{
-              antialias: false,
-              alpha: true,
-              powerPreference: 'high-performance',
-              stencil: false,
-              depth: true,
-            }}
-            onCreated={({ gl }) => {
-              const canvasEl = gl.domElement;
-              canvasElRef.current = canvasEl;
-              const onLost = (e) => {
-                e.preventDefault();
-                if (isMountedRef.current) {
-                  setHasWebGlError(true);
+          <CanvasErrorBoundary onError={() => setHasWebGlError(true)}>
+            <Canvas
+              camera={{ position: [0, 0, 8], fov: 60 }}
+              dpr={dpr}
+              frameloop={isTabHidden ? 'never' : 'always'}
+              flat={deviceTier === 'low'}
+              style={{ width: '100%', height: '100%', display: 'block' }}
+              gl={{
+                antialias: false,
+                alpha: true,
+                powerPreference: 'high-performance',
+                stencil: false,
+                depth: true,
+              }}
+              onCreated={({ gl }) => {
+                const canvasEl = gl.domElement;
+                if (canvasElRef.current && contextHandlersRef.current) {
+                  const { onLost: prevLost, onRestored: prevRestored } = contextHandlersRef.current;
+                  canvasElRef.current.removeEventListener('webglcontextlost', prevLost, false);
+                  canvasElRef.current.removeEventListener('webglcontextrestored', prevRestored, false);
                 }
-              };
-              const onRestored = () => {
-                if (isMountedRef.current) {
-                  setHasWebGlError(false);
-                  window.dispatchEvent(new Event('resize'));
-                }
-              };
-              contextHandlersRef.current = { onLost, onRestored };
-              canvasEl.addEventListener('webglcontextlost', onLost, false);
-              canvasEl.addEventListener('webglcontextrestored', onRestored, false);
-            }}
-          >
-            <FpsAdaptiveController />
-            <Suspense fallback={null}>
-              <ParticleField />
-              <PlanetHorizon />
-              <PortalGateway />
-              {deviceTier !== 'low' && <PostProcessingEffects />}
-            </Suspense>
-          </Canvas>
+                canvasElRef.current = canvasEl;
+                const onLost = (e) => {
+                  e.preventDefault();
+                  if (isMountedRef.current) {
+                    setHasWebGlError(true);
+                  }
+                };
+                const onRestored = () => {
+                  if (isMountedRef.current) {
+                    setHasWebGlError(false);
+                    window.dispatchEvent(new Event('resize'));
+                  }
+                };
+                contextHandlersRef.current = { onLost, onRestored };
+                canvasEl.addEventListener('webglcontextlost', onLost, false);
+                canvasEl.addEventListener('webglcontextrestored', onRestored, false);
+              }}
+            >
+              <FpsAdaptiveController />
+              <Suspense fallback={null}>
+                <ParticleField />
+                <PlanetHorizon />
+                <PortalGateway />
+              </Suspense>
+              {deviceTier !== 'low' && (
+                <CanvasErrorBoundary>
+                  <Suspense fallback={null}>
+                    <PostProcessingEffects />
+                  </Suspense>
+                </CanvasErrorBoundary>
+              )}
+            </Canvas>
+          </CanvasErrorBoundary>
         </div>
       ) : (
         /* Accessible High-Performance HTML/CSS Fallback for Devices Without WebGL */

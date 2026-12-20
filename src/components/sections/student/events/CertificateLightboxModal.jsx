@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   CloseIcon,
@@ -13,8 +13,13 @@ export default function CertificateLightboxModal({
   onPrev,
   onNext,
 }) {
+  const closeBtnRef = useRef(null);
+
   useEffect(() => {
     if (activeIndex === null) return;
+    const prevFocused = document.activeElement;
+    closeBtnRef.current?.focus();
+
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowLeft') onPrev();
@@ -28,6 +33,9 @@ export default function CertificateLightboxModal({
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
+      if (prevFocused && typeof prevFocused.focus === 'function') {
+        prevFocused.focus();
+      }
     };
   }, [activeIndex, onClose, onPrev, onNext]);
 
@@ -42,9 +50,11 @@ export default function CertificateLightboxModal({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
+      aria-label="Certificate preview"
     >
       {/* Close Button */}
       <button
+        ref={closeBtnRef}
         type="button"
         className="pure-lightbox-close"
         onClick={onClose}

@@ -97,10 +97,13 @@ function applyRoleTheme(role) {
 }
 
 // Safe storage helpers that gracefully handle restricted or disabled localStorage
+const isValidRole = (role) => role === 'student' || role === 'entrepreneur';
+
 const getStoredRole = () => {
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
-      return window.localStorage.getItem('portfolio-role') || null;
+      const stored = window.localStorage.getItem('portfolio-role');
+      return isValidRole(stored) ? stored : null;
     }
   } catch {
     // Graceful fallback if localStorage is blocked
@@ -145,6 +148,7 @@ const useStore = create((set, get) => ({
   selectedRole: initialRole,
   recentSwitchRole: null, // Role just switched from (powers smooth arrival in RoleSelection)
   setSelectedRole: (role) => {
+    if (!isValidRole(role)) return;
     setStoredRole(role);
     applyRoleTheme(role);
     set({ selectedRole: role, recentSwitchRole: null });

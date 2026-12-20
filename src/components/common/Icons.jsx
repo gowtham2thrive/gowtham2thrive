@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 export function GithubIcon({ size = 20, className = '' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -160,6 +162,11 @@ export function AcademicCapIcon({ size = 18, className = '' }) {
 }
 
 export function MedalBadgeIcon({ size = 14, className = '' }) {
+  const uid = useId().replace(/:/g, '');
+  const redId = `medalRibbonRed-${uid}`;
+  const blueId = `medalRibbonBlue-${uid}`;
+  const goldId = `medalGold-${uid}`;
+
   return (
     <svg
       width={size}
@@ -170,23 +177,23 @@ export function MedalBadgeIcon({ size = 14, className = '' }) {
       style={{ display: 'inline-block', verticalAlign: 'middle', flexShrink: 0 }}
     >
       <defs>
-        <linearGradient id="medalRibbonRed" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={redId} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#ff4b72" />
           <stop offset="100%" stopColor="#c9184a" />
         </linearGradient>
-        <linearGradient id="medalRibbonBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={blueId} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#00f0ff" />
           <stop offset="100%" stopColor="#0072ff" />
         </linearGradient>
-        <linearGradient id="medalGold" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={goldId} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#ffe066" />
           <stop offset="50%" stopColor="#ffb703" />
           <stop offset="100%" stopColor="#fb8500" />
         </linearGradient>
       </defs>
-      <path d="M7 2L10.5 11.5H8L4.5 2H7Z" fill="url(#medalRibbonRed)" />
-      <path d="M17 2L13.5 11.5H16L19.5 2H17Z" fill="url(#medalRibbonBlue)" />
-      <circle cx="12" cy="15" r="6.8" fill="url(#medalGold)" stroke="#ffeaa7" strokeWidth="0.8" />
+      <path d="M7 2L10.5 11.5H8L4.5 2H7Z" fill={`url(#${redId})`} />
+      <path d="M17 2L13.5 11.5H16L19.5 2H17Z" fill={`url(#${blueId})`} />
+      <circle cx="12" cy="15" r="6.8" fill={`url(#${goldId})`} stroke="#ffeaa7" strokeWidth="0.8" />
       <circle cx="12" cy="15" r="5" fill="none" stroke="#d48b00" strokeWidth="0.6" strokeDasharray="1.2 0.8" />
       <path
         d="M12 11.8L12.9 13.7L15 14L13.5 15.4L13.9 17.4L12 16.3L10.1 17.4L10.5 15.4L9 14L11.1 13.7L12 11.8Z"

@@ -257,7 +257,7 @@
     justify-content: center;
   }
 
-  .hero-profile-avatar {
+  .hero-profile-wrapper {
     width: min(180px, 50vw);
     height: min(180px, 50vw);
   }
@@ -283,7 +283,7 @@
     padding-top: 4.5rem;
   }
 
-  .hero-profile-avatar {
+  .hero-profile-wrapper {
     width: min(160px, 45vw);
     height: min(160px, 45vw);
   }
