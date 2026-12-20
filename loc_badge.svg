@@ -1,8 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="320" height="20" viewBox="0 0 320 20">
-    <g font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="14" font-weight="bold">
-        <text x="0" y="15" fill="#2ea043">++ 493.2k Added</text>
-        <text x="150" y="15" fill="#58A6FF">|</text>
-        <text x="165" y="15" fill="#f85149">-- 221.4k Deleted</text>
-    </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="244" height="30" viewBox="0 0 244 30" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="244" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#2F81F7" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="bd" x1="0" y1="0" x2="244" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#2F81F7" stop-opacity="0.52"/>
+    </linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="244" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#2F81F7"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.75" y="0.75" width="242.5" height="28.5" rx="14.25" fill="url(#bg)" stroke="url(#bd)" stroke-width="1.25"/>
+  <circle cx="20" cy="15" r="8.5" fill="url(#g)" fill-opacity="0.16"/>
+  <path d="M17.5 12L14.5 15L17.5 18M22.5 12L25.5 15L22.5 18M21 11L19 19" stroke="url(#g)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="79.2" y="19" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif" font-size="11.5" fill="#2BB84F"><tspan font-weight="700">+493.2k</tspan><tspan font-weight="500"> Added</tspan></text>
+  <rect x="131" y="9" width="1" height="12" rx="0.5" fill="url(#g)" fill-opacity="0.55"/>
+  <text x="186.3" y="19" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif" font-size="11.5" fill="#F85149"><tspan font-weight="700">−221.4k</tspan><tspan font-weight="500"> Deleted</tspan></text>
 </svg>
