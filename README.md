@@ -68,13 +68,11 @@ I'm a builder who refuses to stay in one lane. I write code, publish research, a
 
 
 <p align="center">
-  <picture><img src=".github/assets/signature-white.svg" align="right" width="128" alt="Gowtham Kondapalli Signature" /></picture>
-  <br/><br/>
-  &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;<a href="https://www.linkedin.com/in/gowtham2thrive/" title="LinkedIn"><img src=".github/assets/icons/social-linkedin.svg" width="24" height="24" alt="LinkedIn"/></a>&nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://www.youtube.com/@Ask.Gowtham" title="YouTube"><img src=".github/assets/icons/social-youtube.svg" width="24" height="24" alt="YouTube"/></a>&nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://www.instagram.com/ask.gowtham" title="Instagram"><img src=".github/assets/icons/social-instagram.svg" width="24" height="24" alt="Instagram"/></a>&nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://www.amazon.com/author/gowthamkondapalli" title="Amazon Author"><img src=".github/assets/icons/social-amazon.svg" width="24" height="24" alt="Amazon Author"/></a>&nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://x.com/gowthamasks" title="X"><img src=".github/assets/icons/social-x.svg" width="24" height="24" alt="X"/></a>&nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://www.facebook.com/Ask.Gowtham" title="Facebook"><img src=".github/assets/icons/social-facebook.svg" width="24" height="24" alt="Facebook"/></a>&nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://www.threads.com/@ask.gowtham" title="Threads"><img src=".github/assets/icons/social-threads.svg" width="24" height="24" alt="Threads"/></a>
+  <picture><img src=".github/assets/spacer.svg" width="1" height="60" align="absmiddle" alt="" /></picture><a href="https://www.linkedin.com/in/gowtham2thrive/" title="LinkedIn"><img src=".github/assets/icons/social-linkedin.svg" width="22" height="22" align="absmiddle" alt="LinkedIn"/></a>&nbsp;
+  <a href="https://www.youtube.com/@Ask.Gowtham" title="YouTube"><img src=".github/assets/icons/social-youtube.svg" width="22" height="22" align="absmiddle" alt="YouTube"/></a>&nbsp;
+  <a href="https://www.instagram.com/ask.gowtham" title="Instagram"><img src=".github/assets/icons/social-instagram.svg" width="22" height="22" align="absmiddle" alt="Instagram"/></a>&nbsp;
+  <a href="https://www.amazon.com/author/gowthamkondapalli" title="Amazon Author"><img src=".github/assets/icons/social-amazon.svg" width="22" height="22" align="absmiddle" alt="Amazon Author"/></a>&nbsp;
+  <a href="https://x.com/gowthamasks" title="X"><img src=".github/assets/icons/social-x.svg" width="22" height="22" align="absmiddle" alt="X"/></a>&nbsp;
+  <a href="https://www.facebook.com/Ask.Gowtham" title="Facebook"><img src=".github/assets/icons/social-facebook.svg" width="22" height="22" align="absmiddle" alt="Facebook"/></a>&nbsp;
+  <a href="https://www.threads.com/@ask.gowtham" title="Threads"><img src=".github/assets/icons/social-threads.svg" width="22" height="22" align="absmiddle" alt="Threads"/></a><picture><img src=".github/assets/signature-white.svg" align="right" width="124" alt="Gowtham Kondapalli Signature" /></picture><picture><img src=".github/assets/spacer.svg" align="left" width="124" height="1" alt="" /></picture>
 </p>
