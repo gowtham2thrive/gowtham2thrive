@@ -53,7 +53,7 @@ export default function PublicationsStudent() {
                   rel="noopener noreferrer"
                   className="publication-credly-badge-link"
                   aria-label="Verify Cisco Introduction to Packet Tracer credential on Credly (opens in new tab)"
-                  title="Verify Introduction to Packet Tracer on Credly"
+                  data-tooltip="Verify on Credly"
                 >
                   <img
                     src={ciscoPacketTracerBadge}

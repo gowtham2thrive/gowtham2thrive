@@ -115,7 +115,11 @@ export default function RoleSelection() {
       {/* HTML Overlay for Header Branding + Keyboard-Accessible Portal Navigation */}
       <div className={`role-selection-overlay ${isTransitioning ? 'fade-out' : ''}`}>
         <header className="role-selection-header">
-          <div className="role-selection-logo-wrap" title="Gowtham Kondapalli | Portfolio">
+          <div
+            className="role-selection-logo-wrap"
+            data-tooltip="Gowtham Kondapalli | Portfolio"
+            data-tooltip-placement="bottom"
+          >
             <img
               src={signatureLogo}
               alt="Gowtham Kondapalli Signature"

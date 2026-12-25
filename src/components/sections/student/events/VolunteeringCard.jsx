@@ -46,7 +46,7 @@ export default function VolunteeringCard({ item, index, onOpenCertificates }) {
               )
             }
             aria-label={`View ${item.certificatesLabel || `${item.organization} certificates`} (${item.certificates.length})`}
-            title={`View Certificate Photos (${item.certificates.length})`}
+            data-tooltip={`View Certificate Photos (${item.certificates.length})`}
           >
             <PhotoIcon size={18} />
           </button>

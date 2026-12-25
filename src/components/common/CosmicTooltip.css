@@ -1,0 +1,99 @@
+/* ============================================
+   Cosmic Glassmorphic Tooltip
+   ============================================ */
+
+.cosmic-tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100000;
+  pointer-events: none;
+  max-width: min(380px, calc(100vw - 24px));
+  padding: 0.42rem 0.8rem;
+  border-radius: 10px;
+  background: rgba(8, 13, 30, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(0, 240, 255, 0.34);
+  border-color: color-mix(in srgb, var(--color-accent-primary, #00f0ff) 38%, transparent);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.55),
+    0 0 18px var(--color-accent-glow, rgba(0, 240, 255, 0.16)),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #e8f1ff;
+  font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.015em;
+  text-align: center;
+  white-space: normal;
+  opacity: 0;
+  transform: translate3d(0, 4px, 0) scale(0.97);
+  transition:
+    opacity 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.cosmic-tooltip--bottom {
+  transform: translate3d(0, -4px, 0) scale(0.97);
+}
+
+.cosmic-tooltip--visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.cosmic-tooltip-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.cosmic-tooltip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--color-accent-primary, #00f0ff);
+  box-shadow: 0 0 8px var(--color-accent-glow, rgba(0, 240, 255, 0.6));
+}
+
+.cosmic-tooltip-arrow {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  left: var(--arrow-x, 50%);
+  transform: translateX(-50%) rotate(45deg);
+  background: rgba(8, 13, 30, 0.96);
+}
+
+.cosmic-tooltip--top .cosmic-tooltip-arrow {
+  bottom: -5px;
+  border-right: 1px solid rgba(0, 240, 255, 0.34);
+  border-bottom: 1px solid rgba(0, 240, 255, 0.34);
+  border-right-color: color-mix(in srgb, var(--color-accent-primary, #00f0ff) 38%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--color-accent-primary, #00f0ff) 38%, transparent);
+}
+
+.cosmic-tooltip--bottom .cosmic-tooltip-arrow {
+  top: -5px;
+  border-left: 1px solid rgba(0, 240, 255, 0.34);
+  border-top: 1px solid rgba(0, 240, 255, 0.34);
+  border-left-color: color-mix(in srgb, var(--color-accent-primary, #00f0ff) 38%, transparent);
+  border-top-color: color-mix(in srgb, var(--color-accent-primary, #00f0ff) 38%, transparent);
+}
+
+:root[data-device-tier="low"] .cosmic-tooltip {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  background: rgba(8, 13, 30, 0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cosmic-tooltip {
+    transition: none;
+    transform: none;
+  }
+}

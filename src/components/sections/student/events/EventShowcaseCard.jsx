@@ -72,7 +72,7 @@ export default function EventShowcaseCard({ event, onOpenGallery }) {
               className="event-photo-top-btn"
               onClick={() => onOpenGallery(event)}
               aria-label={`View ${event.title} photos (${event.photos.length})`}
-              title={`View Event Photos (${event.photos.length})`}
+              data-tooltip={`View Event Photos (${event.photos.length})`}
             >
               <PhotoIcon size={18} />
             </button>

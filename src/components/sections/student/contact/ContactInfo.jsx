@@ -46,7 +46,7 @@ export default function ContactInfo() {
             key={s.name}
             href={s.url}
             aria-label={s.name}
-            title={s.name}
+            data-tooltip={s.name}
             className="contact-social-btn"
             target="_blank"
             rel="noopener noreferrer"

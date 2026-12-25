@@ -54,7 +54,7 @@ export default function ExperienceCard({ exp, index }) {
             rel="noopener noreferrer"
             className="exp-credly-badge-link"
             aria-label={`Verify ${exp.role} credential on Credly (opens in new tab)`}
-            title="Verify on Credly"
+            data-tooltip="Verify on Credly"
           >
             <img
               src={exp.credentialBadge.image}

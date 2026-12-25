@@ -66,7 +66,8 @@ export default function Navbar() {
             className={`navbar-switch-btn ${isSwitchingPath ? 'switching' : ''}`}
             onClick={handleSwitchPath}
             disabled={isSwitchingPath}
-            title="Switch Role"
+            data-tooltip="Switch Role"
+            data-tooltip-placement="bottom"
           >
             <svg
               className={`switch-icon ${isSwitchingPath ? 'spinning' : ''}`}

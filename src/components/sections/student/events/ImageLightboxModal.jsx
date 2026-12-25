@@ -183,7 +183,7 @@ export default function ImageLightboxModal({
                 onPrev();
               }}
               aria-label="Previous image"
-              title="Previous Image"
+              data-tooltip="Previous Image"
             >
               <ChevronLeftIcon size={24} />
             </button>
@@ -198,7 +198,7 @@ export default function ImageLightboxModal({
                 onNext();
               }}
               aria-label="Next image"
-              title="Next Image"
+              data-tooltip="Next Image"
             >
               <ChevronRightIcon size={24} />
             </button>
