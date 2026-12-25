@@ -1,7 +1,8 @@
 export function getTierDpr(deviceTier) {
   if (deviceTier === 'low') return 1;
   if (deviceTier === 'medium') return [1, 1.25];
-  return [1, 2];
+  if (deviceTier === 'high') return [1, 2];
+  return 1;
 }
 
 let cachedCapabilities = null;
@@ -18,12 +19,14 @@ function probeDeviceCapabilities() {
     typeof window !== 'undefined' &&
     window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const screenWidth =
+    typeof window !== 'undefined' && window.screen ? window.screen.width : 1024;
   const isPhysicalMobile =
     typeof navigator !== 'undefined' &&
     (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
       navigator.userAgent
     ) ||
-      (navigator.maxTouchPoints > 1 && window.screen.width < 768));
+      (navigator.maxTouchPoints > 1 && screenWidth < 768));
 
   let isSoftwareRenderer = false;
   let isBudgetGpu = false;

@@ -11,31 +11,45 @@ export default function Navbar() {
   const lastScrollY = useRef(0);
   const hiddenRef = useRef(false);
 
-  // Navbar show/hide on scroll
+  // Navbar show/hide on scroll with jitter hysteresis and rAF cleanup
   useEffect(() => {
-    let ticking = false;
+    let rafId = null;
 
     const onScroll = () => {
-      const currentScrollY = window.scrollY;
-      const isDown = currentScrollY > lastScrollY.current && currentScrollY > 100;
+      rafId = null;
+      const currentScrollY = Math.max(0, window.scrollY);
+      const delta = currentScrollY - lastScrollY.current;
 
+      if (currentScrollY <= 100) {
+        if (hiddenRef.current) {
+          hiddenRef.current = false;
+          setHidden(false);
+        }
+        lastScrollY.current = currentScrollY;
+        return;
+      }
+
+      if (Math.abs(delta) < 4) return;
+
+      const isDown = delta > 0;
       if (hiddenRef.current !== isDown) {
         hiddenRef.current = isDown;
         setHidden(isDown);
       }
       lastScrollY.current = currentScrollY;
-      ticking = false;
     };
 
     const handleScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(onScroll);
+      if (rafId === null) {
+        rafId = requestAnimationFrame(onScroll);
       }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   const handleSwitchPath = () => {
@@ -44,7 +58,7 @@ export default function Navbar() {
   };
 
   return (
-    <nav className={`navbar ${hidden ? 'hidden' : ''}`}>
+    <nav className={`navbar ${hidden ? 'hidden' : ''}`} aria-label="Role switcher">
       <div className="navbar-inner">
         <div className="navbar-actions">
           <button

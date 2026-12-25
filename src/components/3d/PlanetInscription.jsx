@@ -57,7 +57,12 @@ export default function PlanetInscription({
   const isTransitioning = useStore((s) => s.isTransitioning);
   const deviceTier = useStore((s) => s.deviceTier);
   const [fontsLoaded, setFontsLoaded] = useState(() => {
-    return typeof document !== 'undefined' && (!document.fonts || document.fonts.status === 'loaded');
+    if (typeof document === 'undefined' || !document.fonts) return true;
+    try {
+      return document.fonts.check('700 114px "Cormorant Garamond"');
+    } catch {
+      return document.fonts.status === 'loaded';
+    }
   });
 
   const isMobile =
@@ -76,15 +81,27 @@ export default function PlanetInscription({
       if (active) setFontsLoaded(true);
     };
 
+    const handleLoadingDone = () => {
+      try {
+        if (document.fonts.check('700 114px "Cormorant Garamond"')) {
+          finish();
+        }
+      } catch {
+        // ignore
+      }
+    };
+
+    document.fonts.addEventListener?.('loadingdone', handleLoadingDone);
     const timer = setTimeout(finish, 1200);
     Promise.allSettled([
-      document.fonts.ready,
       document.fonts.load('700 114px "Cormorant Garamond"'),
+      document.fonts.ready,
     ]).then(finish);
 
     return () => {
       active = false;
       clearTimeout(timer);
+      document.fonts.removeEventListener?.('loadingdone', handleLoadingDone);
     };
   }, [fontsLoaded]);
 
@@ -214,6 +231,9 @@ export default function PlanetInscription({
   }, [fontsLoaded, isCompactTex]);
 
   useEffect(() => {
+    if (texture) {
+      texture.needsUpdate = true;
+    }
     if (materialRef.current?.uniforms?.uTexture) {
       materialRef.current.uniforms.uTexture.value = texture;
     }

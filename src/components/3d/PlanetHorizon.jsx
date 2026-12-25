@@ -217,7 +217,6 @@ const fragmentShader = `
 export default function PlanetHorizon() {
   const viewport = useThree((s) => s.viewport);
   const size = useThree((s) => s.size);
-  const selectedRole = useStore((s) => s.selectedRole);
   const deviceTier = useStore((s) => s.deviceTier);
   const materialRef = useRef();
 
@@ -316,8 +315,6 @@ export default function PlanetHorizon() {
   useEffect(() => {
     return () => material.dispose();
   }, [material]);
-
-  if (selectedRole) return null;
 
   return (
     <PlanetScene

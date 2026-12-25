@@ -7,21 +7,32 @@ export default defineConfig({
   build: {
     target: 'esnext',
     cssCodeSplit: true,
-    chunkSizeWarningLimit: 1200,
-    rollupOptions: {
+    chunkSizeWarningLimit: 900,
+    rolldownOptions: {
       output: {
-        manualChunks(id) {
-          if (id.includes('node_modules')) {
-            if (id.includes('@react-three/postprocessing') || id.includes('postprocessing')) {
-              return 'vendor-postprocessing';
-            }
-            if (id.includes('three') || id.includes('@react-three') || id.includes('troika-three')) {
-              return 'vendor-three-core';
-            }
-            if (id.includes('react') || id.includes('zustand')) {
-              return 'vendor-framework';
-            }
-          }
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-framework',
+              test: /[\\/]node_modules[\\/](react|react-dom|scheduler|zustand)[\\/]/,
+              priority: 40,
+            },
+            {
+              name: 'vendor-three-core',
+              test: /[\\/]node_modules[\\/](three|@react-three[\\/]fiber|its-fine|react-reconciler)[\\/]/,
+              priority: 30,
+            },
+            {
+              name: 'vendor-drei',
+              test: /[\\/]node_modules[\\/](@react-three[\\/]drei|troika-|webgl-sdf-generator|bidi-js|maath)[\\/]/,
+              priority: 20,
+            },
+            {
+              name: 'vendor-postprocessing',
+              test: /[\\/]node_modules[\\/](@react-three[\\/]postprocessing|postprocessing|n8ao)[\\/]/,
+              priority: 10,
+            },
+          ],
         },
       },
     },

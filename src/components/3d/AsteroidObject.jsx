@@ -1,8 +1,11 @@
 import { useRef, useMemo, useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import * as THREE from 'three';
 import { sharedMouse } from '../../store/useStore';
 import GlowDisc from './GlowDisc';
 import { createAsteroidGeometry, getSharedDodecahedronGeometry } from './sceneUtils';
+
+const WRAP_PERIOD = Math.PI * 200;
 
 const DEBRIS_SPECS = [
   { pos: [-1.85, 0.1, 0.25], rot: [0.4, 0.8, 0.3], scale: 0.13, color: '#1f233d', roughness: 0.75, metalness: 0.25 },
@@ -44,16 +47,20 @@ export default function AsteroidObject({ deviceTier = 'high', seed = 5678, posit
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.033);
-    const time = state.clock.elapsedTime;
+    const time = state.clock.elapsedTime % WRAP_PERIOD;
     if (groupRef.current) {
       const bob = Math.sin(time * 1.4) * 0.08;
-      groupRef.current.position.y = targetPosY + bob - sharedMouse.y * 0.15;
-      groupRef.current.position.x = position[0] + sharedMouse.x * 0.2;
+      const targetX = position[0] + sharedMouse.x * 0.2;
+      const targetY = targetPosY + bob - sharedMouse.y * 0.15;
+      groupRef.current.position.x = THREE.MathUtils.damp(groupRef.current.position.x, targetX, 6, dt);
+      groupRef.current.position.y = THREE.MathUtils.damp(groupRef.current.position.y, targetY, 6, dt);
       groupRef.current.position.z = position[2] || 0;
 
-      groupRef.current.rotation.y += dt * 0.28;
-      groupRef.current.rotation.x = Math.sin(time * 0.45) * 0.12 + sharedMouse.y * 0.1;
-      groupRef.current.rotation.z = Math.cos(time * 0.35) * 0.08 - sharedMouse.x * 0.08;
+      groupRef.current.rotation.y = (groupRef.current.rotation.y + dt * 0.28) % WRAP_PERIOD;
+      const targetRotX = Math.sin(time * 0.45) * 0.12 + sharedMouse.y * 0.1;
+      const targetRotZ = Math.cos(time * 0.35) * 0.08 - sharedMouse.x * 0.08;
+      groupRef.current.rotation.x = THREE.MathUtils.damp(groupRef.current.rotation.x, targetRotX, 6, dt);
+      groupRef.current.rotation.z = THREE.MathUtils.damp(groupRef.current.rotation.z, targetRotZ, 6, dt);
     }
   });
 

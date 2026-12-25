@@ -6,11 +6,12 @@
   position: relative;
   width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Push title below the floating 3D asteroid */
-  padding-top: clamp(14rem, 28vh, 22rem);
+  /* Push title below the floating 3D asteroid while never clipping short screens */
+  padding-top: clamp(7rem, 26dvh, 22rem);
   padding-bottom: 2rem;
   padding-left: 1.5rem;
   padding-right: 1.5rem;
@@ -29,11 +30,11 @@
   margin: 0;
   background: linear-gradient(135deg, #ffffff 0%, #ffdf80 25%, #ffb800 65%, #ff6b00 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
-  text-shadow: 
-    0 0 35px rgba(255, 184, 0, 0.45),
-    0 0 75px rgba(255, 107, 0, 0.25);
-  animation: comingSoonFadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+  filter: drop-shadow(0 0 28px rgba(255, 184, 0, 0.4))
+          drop-shadow(0 0 60px rgba(255, 107, 0, 0.22));
+  animation: comingSoonFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
   user-select: none;
   pointer-events: none;
 }
@@ -51,10 +52,16 @@
 
 @media (max-width: 640px) {
   .entrepreneur-coming-soon-wrapper {
-    padding-top: clamp(12rem, 26vh, 18rem);
+    padding-top: clamp(6rem, 24dvh, 18rem);
   }
 
   .coming-soon-title {
     font-size: clamp(2.4rem, 8.5vw, 3.6rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coming-soon-title {
+    animation: none !important;
   }
 }

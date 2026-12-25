@@ -17,6 +17,10 @@
   transform: translateY(-100%);
 }
 
+.navbar.hidden:focus-within {
+  transform: translateY(0);
+}
+
 .navbar-inner {
   max-width: 1300px;
   margin: 0 auto;
@@ -86,11 +90,13 @@
   100% { transform: rotate(360deg); }
 }
 
-.navbar-switch-btn:hover:not(:disabled) {
+.navbar-switch-btn:hover:not(:disabled),
+.navbar-switch-btn:focus-visible {
   background: rgba(255, 255, 255, 0.065);
   border-color: var(--color-accent-primary, #00f0ff);
   color: var(--color-accent-primary, #00f0ff);
   box-shadow: 0 0 14px var(--color-accent-glow, rgba(0, 240, 255, 0.25));
+  outline: none;
 }
 
 .navbar-switch-btn:active:not(:disabled) {

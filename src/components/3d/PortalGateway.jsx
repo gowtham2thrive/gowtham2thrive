@@ -1,4 +1,4 @@
-import { useRef, useCallback, useEffect, useMemo, memo } from 'react';
+import { useRef, useCallback, useEffect, useLayoutEffect, useMemo, useState, memo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
 import * as THREE from 'three';
@@ -12,6 +12,14 @@ import {
   getVortexNoiseTexture,
   mergePartGeometries,
 } from './sceneUtils';
+
+const prefetchPortfolio = (role) => {
+  if (role === 'student') {
+    void import('../pages/StudentPortfolio');
+  } else if (role === 'entrepreneur') {
+    void import('../pages/EntrepreneurPortfolio');
+  }
+};
 
 /* ── Ken Perlin's Smootherstep ── */
 function smootherStep(t) {
@@ -269,9 +277,19 @@ function InstancedSparks({ count, role, hoveredRef, transitionRef }) {
   }, [count]);
 
   const anglesRef = useRef([]);
-  useEffect(() => {
+
+  useLayoutEffect(() => {
     anglesRef.current = sparkData.map((d) => d.angle);
-  }, [sparkData]);
+    if (!meshRef.current || sparkData.length === 0) return;
+    for (let i = 0; i < sparkData.length; i++) {
+      const item = sparkData[i];
+      dummy.position.set(Math.cos(item.angle) * item.radius, Math.sin(item.angle) * item.radius, 0.02);
+      dummy.scale.setScalar(item.baseScale);
+      dummy.updateMatrix();
+      meshRef.current.setMatrixAt(i, dummy.matrix);
+    }
+    meshRef.current.instanceMatrix.needsUpdate = true;
+  }, [sparkData, dummy]);
 
   useFrame((state, delta) => {
     if (!meshRef.current || sparkData.length === 0) return;
@@ -299,7 +317,7 @@ function InstancedSparks({ count, role, hoveredRef, transitionRef }) {
   if (count <= 0) return null;
 
   return (
-    <instancedMesh key={count} ref={meshRef} args={[null, null, count]}>
+    <instancedMesh key={count} ref={meshRef} args={[null, null, count]} frustumCulled={false}>
       <sphereGeometry args={[1, 6, 6]} />
       <meshBasicMaterial
         color="#ffffff"
@@ -509,6 +527,12 @@ const WarpStreaksShader = {
 
       vec3 pos = vec3(cos(aPolar.y) * aPolar.x, sin(aPolar.y) * aPolar.x, z);
       vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+      if (-mvPosition.z <= 0.1) {
+        gl_PointSize = 0.0;
+        gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+        vAlpha = 0.0;
+        return;
+      }
       gl_Position = projectionMatrix * mvPosition;
 
       gl_PointSize = clamp(260.0 / -mvPosition.z, 2.0, 36.0);
@@ -1004,8 +1028,7 @@ function PortalUnit({
   glowColor,
   colorMid,
   colorOuter,
-  position,
-  scale = 1,
+  initialTextVisible = true,
   deviceTier,
   onClick,
   onPointerEnter,
@@ -1018,8 +1041,6 @@ function PortalUnit({
   return (
     <group
       ref={groupRef}
-      position={position}
-      scale={scale}
       onClick={onClick}
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
@@ -1053,7 +1074,7 @@ function PortalUnit({
         seed={role === 'student' ? 1234 : 5678}
       />
 
-      <group ref={textGroupRef} renderOrder={10}>
+      <group ref={textGroupRef} visible={initialTextVisible} renderOrder={10}>
         <Text
           ref={textMeshRef}
           position={[0, -2.18, 0.35]}
@@ -1078,7 +1099,7 @@ function PortalUnit({
 /* ═══════════════════════════════════════════════════════════
    ██  MAIN PORTAL GATEWAY CONTROLLER
    ═══════════════════════════════════════════════════════════ */
-export default function PortalGateway() {
+export default function PortalGateway({ portalTriggerRef }) {
   const setSelectedRole = useStore((s) => s.setSelectedRole);
   const setTransitioning = useStore((s) => s.setTransitioning);
   const isTransitioning = useStore((s) => s.isTransitioning);
@@ -1089,6 +1110,7 @@ export default function PortalGateway() {
   const viewport = useThree((s) => s.viewport);
   const size = useThree((s) => s.size);
 
+  const [initialTextVisible] = useState(() => Boolean(recentSwitchRole));
   const hoveredPortalRef = useRef(null);
   const mainSceneGroupRef = useRef();
   const studentGroupRef = useRef();
@@ -1108,14 +1130,14 @@ export default function PortalGateway() {
     duration: deviceTier === 'low' ? 1000 : 1400,
     studentDelay: 0,
     entrepreneurDelay: 180,
-    textRevealed: false,
+    textRevealed: Boolean(recentSwitchRole),
   });
 
   const transitionRef = useRef({
     active: false,
     role: null,
     startTime: 0,
-    duration: 1300,
+    duration: 1150,
     targetPos: [0, 0, 0],
     startCamPos: new THREE.Vector3(0, 0, 8),
     startFov: 60,
@@ -1126,12 +1148,74 @@ export default function PortalGateway() {
   const studentPos = useMemo(() => [-portalSpacing, portalY, 0], [portalSpacing, portalY]);
   const entrepreneurPos = useMemo(() => [portalSpacing, portalY, 0], [portalSpacing, portalY]);
 
-  const transitionDuration = deviceTier === 'low' ? 900 : 1100;
+  const layoutRef = useRef({ portalScale, studentPos, entrepreneurPos });
+  useLayoutEffect(() => {
+    layoutRef.current = { portalScale, studentPos, entrepreneurPos };
+  }, [portalScale, studentPos, entrepreneurPos]);
+
+  // Apply initial transforms imperatively so React re-renders never overwrite active animations
+  useLayoutEffect(() => {
+    if (entranceRef.current.active) {
+      if (studentGroupRef.current) {
+        studentGroupRef.current.position.set(studentPos[0] - 5.0, studentPos[1] + 2.5, -14);
+        studentGroupRef.current.scale.setScalar(0.001);
+      }
+      if (entrepreneurGroupRef.current) {
+        entrepreneurGroupRef.current.position.set(entrepreneurPos[0] + 5.0, entrepreneurPos[1] + 2.5, -14);
+        entrepreneurGroupRef.current.scale.setScalar(0.001);
+      }
+    } else {
+      if (studentGroupRef.current) {
+        studentGroupRef.current.position.set(studentPos[0], studentPos[1], studentPos[2]);
+        studentGroupRef.current.scale.setScalar(portalScale);
+      }
+      if (entrepreneurGroupRef.current) {
+        entrepreneurGroupRef.current.position.set(entrepreneurPos[0], entrepreneurPos[1], entrepreneurPos[2]);
+        entrepreneurGroupRef.current.scale.setScalar(portalScale);
+      }
+    }
+    // Only on initial mount; subsequent layout updates are smoothly applied in useFrame
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const transitionDuration = deviceTier === 'low' ? 950 : 1150;
 
   const handlePortalClick = useCallback(
-    (role) => {
-      if (transitionRef.current.active || entranceRef.current.active) return;
+    (role, forceBypassEntrance = false) => {
+      if (transitionRef.current.active) return;
+
+      const entrance = entranceRef.current;
+      if (entrance.active && !forceBypassEntrance) {
+        // Allow responsive clicks once portals have emerged into view (~450ms) instead of dropping clicks during the tail ease
+        const elapsedSinceStart =
+          entrance.startTime === -1 ? 0 : performance.now() - entrance.startTime;
+        if (elapsedSinceStart < 450) return;
+      }
+
+      if (entrance.active) {
+        entrance.active = false;
+        entrance.textRevealed = true;
+        if (studentGroupRef.current) {
+          studentGroupRef.current.position.set(studentPos[0], studentPos[1], studentPos[2]);
+          studentGroupRef.current.scale.setScalar(portalScale);
+          studentGroupRef.current.rotation.z = 0;
+        }
+        if (entrepreneurGroupRef.current) {
+          entrepreneurGroupRef.current.position.set(entrepreneurPos[0], entrepreneurPos[1], entrepreneurPos[2]);
+          entrepreneurGroupRef.current.scale.setScalar(portalScale);
+          entrepreneurGroupRef.current.rotation.z = 0;
+        }
+      }
+
+      if (arrivalDampRef.current < 1.0) {
+        arrivalDampRef.current = 1.0;
+        if (mainSceneGroupRef.current) {
+          mainSceneGroupRef.current.scale.set(1, 1, 1);
+        }
+      }
+
       document.body.style.cursor = 'default';
+      prefetchPortfolio(role);
 
       const targetX = role === 'student' ? studentPos[0] : entrepreneurPos[0];
       const targetY = role === 'student' ? studentPos[1] : entrepreneurPos[1];
@@ -1155,17 +1239,29 @@ export default function PortalGateway() {
 
       setTransitioning(true, role);
     },
-    [camera, studentPos, entrepreneurPos, setTransitioning, transitionDuration]
+    [camera, studentPos, entrepreneurPos, portalScale, setTransitioning, transitionDuration]
   );
 
+  useEffect(() => {
+    if (!portalTriggerRef) return;
+    portalTriggerRef.current = (role) => handlePortalClick(role, true);
+    return () => {
+      portalTriggerRef.current = null;
+    };
+  }, [portalTriggerRef, handlePortalClick]);
+
   const handleStudentEnter = useCallback(() => {
-    if (transitionRef.current.active || entranceRef.current.active) return;
+    if (transitionRef.current.active) return;
+    prefetchPortfolio('student');
+    if (entranceRef.current.active) return;
     hoveredPortalRef.current = 'student';
     document.body.style.cursor = 'pointer';
   }, []);
 
   const handleEntrepreneurEnter = useCallback(() => {
-    if (transitionRef.current.active || entranceRef.current.active) return;
+    if (transitionRef.current.active) return;
+    prefetchPortfolio('entrepreneur');
+    if (entranceRef.current.active) return;
     hoveredPortalRef.current = 'entrepreneur';
     document.body.style.cursor = 'pointer';
   }, []);
@@ -1179,8 +1275,12 @@ export default function PortalGateway() {
   useEffect(() => {
     return () => {
       document.body.style.cursor = 'default';
+      if (transitionRef.current.active) {
+        transitionRef.current.active = false;
+        setTransitioning(false, null);
+      }
     };
-  }, []);
+  }, [setTransitioning]);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.033);
@@ -1289,6 +1389,9 @@ export default function PortalGateway() {
 
     if (arrivalDampRef.current < 1.0) {
       arrivalDampRef.current = THREE.MathUtils.damp(arrivalDampRef.current, 1.0, 4.2, dt);
+      if (arrivalDampRef.current > 0.999) {
+        arrivalDampRef.current = 1.0;
+      }
       if (mainSceneGroupRef.current) {
         const arrivalScale = THREE.MathUtils.lerp(0.92, 1.0, arrivalDampRef.current);
         mainSceneGroupRef.current.scale.set(arrivalScale, arrivalScale, arrivalScale);
@@ -1377,14 +1480,21 @@ export default function PortalGateway() {
     }
 
     if (!warping && !entrance.active) {
+      const { portalScale: curScale, studentPos: sPos, entrepreneurPos: ePos } = layoutRef.current;
       if (studentGroupRef.current) {
-        const ts = portalScale * (hovered === 'student' ? 1.05 : 1.0);
+        studentGroupRef.current.position.x = THREE.MathUtils.damp(studentGroupRef.current.position.x, sPos[0], 12, dt);
+        studentGroupRef.current.position.y = THREE.MathUtils.damp(studentGroupRef.current.position.y, sPos[1], 12, dt);
+        studentGroupRef.current.position.z = THREE.MathUtils.damp(studentGroupRef.current.position.z, sPos[2] || 0, 12, dt);
+        const ts = curScale * (hovered === 'student' ? 1.05 : 1.0);
         studentGroupRef.current.scale.x = THREE.MathUtils.damp(studentGroupRef.current.scale.x, ts, 6, dt);
         studentGroupRef.current.scale.y = studentGroupRef.current.scale.x;
         studentGroupRef.current.scale.z = studentGroupRef.current.scale.x;
       }
       if (entrepreneurGroupRef.current) {
-        const ts = portalScale * (hovered === 'entrepreneur' ? 1.05 : 1.0);
+        entrepreneurGroupRef.current.position.x = THREE.MathUtils.damp(entrepreneurGroupRef.current.position.x, ePos[0], 12, dt);
+        entrepreneurGroupRef.current.position.y = THREE.MathUtils.damp(entrepreneurGroupRef.current.position.y, ePos[1], 12, dt);
+        entrepreneurGroupRef.current.position.z = THREE.MathUtils.damp(entrepreneurGroupRef.current.position.z, ePos[2] || 0, 12, dt);
+        const ts = curScale * (hovered === 'entrepreneur' ? 1.05 : 1.0);
         entrepreneurGroupRef.current.scale.x = THREE.MathUtils.damp(entrepreneurGroupRef.current.scale.x, ts, 6, dt);
         entrepreneurGroupRef.current.scale.y = entrepreneurGroupRef.current.scale.x;
         entrepreneurGroupRef.current.scale.z = entrepreneurGroupRef.current.scale.x;
@@ -1475,8 +1585,7 @@ export default function PortalGateway() {
         glowColor="#0066dd"
         colorMid="#0044cc"
         colorOuter="#020018"
-        position={studentPos}
-        scale={portalScale}
+        initialTextVisible={initialTextVisible}
         deviceTier={deviceTier}
         onClick={() => handlePortalClick('student')}
         onPointerEnter={handleStudentEnter}
@@ -1498,8 +1607,7 @@ export default function PortalGateway() {
         glowColor="#cc5500"
         colorMid="#cc4400"
         colorOuter="#0a0014"
-        position={entrepreneurPos}
-        scale={portalScale}
+        initialTextVisible={initialTextVisible}
         deviceTier={deviceTier}
         onClick={() => handlePortalClick('entrepreneur')}
         onPointerEnter={handleEntrepreneurEnter}

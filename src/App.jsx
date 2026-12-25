@@ -1,20 +1,23 @@
+import { Suspense, lazy } from 'react';
 import useStore from './store/useStore';
-import RoleSelection from './components/RoleSelection';
-import StudentPortfolio from './components/pages/StudentPortfolio';
-import EntrepreneurPortfolio from './components/pages/EntrepreneurPortfolio';
+
+const RoleSelection = lazy(() => import('./components/RoleSelection'));
+const StudentPortfolio = lazy(() => import('./components/pages/StudentPortfolio'));
+const EntrepreneurPortfolio = lazy(() => import('./components/pages/EntrepreneurPortfolio'));
 
 function App() {
   const selectedRole = useStore((s) => s.selectedRole);
 
+  let view;
   if (!selectedRole) {
-    return <RoleSelection />;
+    view = <RoleSelection />;
+  } else if (selectedRole === 'student') {
+    view = <StudentPortfolio />;
+  } else {
+    view = <EntrepreneurPortfolio />;
   }
 
-  return selectedRole === 'student' ? (
-    <StudentPortfolio />
-  ) : (
-    <EntrepreneurPortfolio />
-  );
+  return <Suspense fallback={null}>{view}</Suspense>;
 }
 
 export default App;

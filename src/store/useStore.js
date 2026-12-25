@@ -4,9 +4,12 @@ import { detectDeviceTier } from '../hooks/useDeviceDetect';
 // Shared mouse/touch position — mutable ref avoids re-renders on every interaction
 const sharedMouse = { x: 0, y: 0 };
 let listenersAttached = false;
+let parallaxActive = true;
 
-let winWidth = typeof window !== 'undefined' ? window.innerWidth : 1920;
-let winHeight = typeof window !== 'undefined' ? window.innerHeight : 1080;
+let winWidth = typeof window !== 'undefined' ? window.innerWidth || 1920 : 1920;
+let winHeight = typeof window !== 'undefined' ? window.innerHeight || 1080 : 1080;
+
+const clampUnit = (v) => (v < -1 ? -1 : v > 1 ? 1 : v);
 
 function attachInteractionListeners() {
   if (listenersAttached || typeof window === 'undefined') return;
@@ -19,21 +22,44 @@ function attachInteractionListeners() {
   window.addEventListener('resize', updateDims, { passive: true });
   updateDims();
 
+  let touchDecayAnim = null;
+  const stopDecay = () => {
+    if (touchDecayAnim !== null) {
+      cancelAnimationFrame(touchDecayAnim);
+      touchDecayAnim = null;
+    }
+  };
+
   // Desktop mouse parallax
   window.addEventListener(
     'mousemove',
     (e) => {
-      sharedMouse.x = (e.clientX / winWidth - 0.5) * 2;
-      sharedMouse.y = (e.clientY / winHeight - 0.5) * 2;
+      if (!parallaxActive) return;
+      sharedMouse.x = clampUnit((e.clientX / winWidth - 0.5) * 2);
+      sharedMouse.y = clampUnit((e.clientY / winHeight - 0.5) * 2);
     },
     { passive: true }
   );
 
+  // Reset parallax smoothly if pointer leaves or window loses focus
+  const resetMouse = () => {
+    sharedMouse.x = 0;
+    sharedMouse.y = 0;
+  };
+  window.addEventListener('blur', resetMouse, { passive: true });
+  if (typeof document !== 'undefined') {
+    document.addEventListener('mouseleave', resetMouse, { passive: true });
+  }
+
   // Mobile/tablet touch parallax
-  let touchDecayAnim = null;
   const startDecay = () => {
-    if (touchDecayAnim) cancelAnimationFrame(touchDecayAnim);
+    if (!parallaxActive) return;
+    stopDecay();
     const decay = () => {
+      if (!parallaxActive) {
+        touchDecayAnim = null;
+        return;
+      }
       sharedMouse.x *= 0.92;
       sharedMouse.y *= 0.92;
       if (Math.abs(sharedMouse.x) > 0.001 || Math.abs(sharedMouse.y) > 0.001) {
@@ -50,14 +76,12 @@ function attachInteractionListeners() {
   window.addEventListener(
     'touchmove',
     (e) => {
-      if (touchDecayAnim) {
-        cancelAnimationFrame(touchDecayAnim);
-        touchDecayAnim = null;
-      }
+      if (!parallaxActive) return;
+      stopDecay();
       if (e.touches.length > 0) {
         const touch = e.touches[0];
-        sharedMouse.x = (touch.clientX / winWidth - 0.5) * 2;
-        sharedMouse.y = (touch.clientY / winHeight - 0.5) * 2;
+        sharedMouse.x = clampUnit((touch.clientX / winWidth - 0.5) * 2);
+        sharedMouse.y = clampUnit((touch.clientY / winHeight - 0.5) * 2);
       }
     },
     { passive: true }
@@ -136,6 +160,15 @@ function applyDeviceTierAttr(tier) {
   document.documentElement.dataset.deviceTier = tier;
 }
 
+const syncParallaxActive = (role) => {
+  // Only RoleSelection and EntrepreneurPortfolio consume sharedMouse parallax
+  parallaxActive = role !== 'student';
+  if (!parallaxActive) {
+    sharedMouse.x = 0;
+    sharedMouse.y = 0;
+  }
+};
+
 const initialDeviceTier = detectDeviceTier();
 applyDeviceTierAttr(initialDeviceTier);
 
@@ -143,15 +176,32 @@ const initialRole = getStoredRole();
 if (initialRole) {
   applyRoleTheme(initialRole);
 }
+syncParallaxActive(initialRole);
+
+let switchTimerId = null;
+let arrivalTimerId = null;
+
+const clearSwitchTimers = () => {
+  if (switchTimerId !== null) {
+    clearTimeout(switchTimerId);
+    switchTimerId = null;
+  }
+  if (arrivalTimerId !== null) {
+    clearTimeout(arrivalTimerId);
+    arrivalTimerId = null;
+  }
+};
 
 const useStore = create((set, get) => ({
   selectedRole: initialRole,
   recentSwitchRole: null, // Role just switched from (powers smooth arrival in RoleSelection)
   setSelectedRole: (role) => {
     if (!isValidRole(role)) return;
+    clearSwitchTimers();
     setStoredRole(role);
     applyRoleTheme(role);
-    set({ selectedRole: role, recentSwitchRole: null });
+    syncParallaxActive(role);
+    set({ selectedRole: role, recentSwitchRole: null, isSwitchingPath: false });
   },
 
   // Smooth outcoming transition when switching path
@@ -159,20 +209,24 @@ const useStore = create((set, get) => ({
   switchPath: () => {
     const currentRole = get().selectedRole;
     if (get().isSwitchingPath) return;
+    clearSwitchTimers();
     set({
       isSwitchingPath: true,
       recentSwitchRole: currentRole,
     });
 
-    setTimeout(() => {
+    switchTimerId = setTimeout(() => {
+      switchTimerId = null;
       if (typeof window !== 'undefined') {
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
       removeStoredRole();
+      syncParallaxActive(null);
       set({ selectedRole: null, isSwitchingPath: false });
 
       // Keep recentSwitchRole active for 450ms so arrival in RoleSelection settles smoothly
-      setTimeout(() => {
+      arrivalTimerId = setTimeout(() => {
+        arrivalTimerId = null;
         set({ recentSwitchRole: null });
       }, 450);
     }, 380);
@@ -182,6 +236,7 @@ const useStore = create((set, get) => ({
   initialDeviceTier,
   deviceTier: initialDeviceTier,
   setDeviceTier: (tier) => {
+    if (tier !== 'high' && tier !== 'medium' && tier !== 'low') return;
     applyDeviceTierAttr(tier);
     set({ deviceTier: tier });
   },
