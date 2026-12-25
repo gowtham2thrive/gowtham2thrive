@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 import os
 import re
 import sys
@@ -155,8 +156,11 @@ def estimate_text_width(text):
     return sum(_CHAR_WIDTHS.get(ch, 6.5) for ch in text)
 
 
-def render_loc_svg(added_str, deleted_str):
+def render_loc_svg(added_str, deleted_str, updated_at=None):
     """Render the glassmorphic LOC pill SVG with pixel-snapped crispness."""
+    if updated_at is None:
+        updated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
     added_num = f"+{added_str}"
     deleted_num = f"\u2212{deleted_str}"
 
@@ -195,6 +199,7 @@ def render_loc_svg(added_str, deleted_str):
   <text x="{add_cx}" y="19" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif" font-size="11.5" fill="#2BB84F"><tspan font-weight="700">{added_num}</tspan><tspan font-weight="500"> Added</tspan></text>
   <rect x="{divider_x}" y="9" width="1" height="12" rx="0.5" fill="url(#g)" fill-opacity="0.55"/>
   <text x="{del_cx}" y="19" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif" font-size="11.5" fill="#F85149"><tspan font-weight="700">{deleted_num}</tspan><tspan font-weight="500"> Deleted</tspan></text>
+  <!-- updated: {updated_at} -->
 </svg>'''
 
 
