@@ -1,3 +1,4 @@
+import ciscoPacketTracerBadge from '../../../../assets/cisco-packet-tracer-credly-badge.png';
 import {
   FileTextIcon,
   YoutubeIcon,
@@ -37,10 +38,31 @@ export default function PublicationsStudent() {
           <div className="publication-grid-layout">
             {/* Left Column: Research Content & Paper Abstract */}
             <div className="publication-main-col">
-              <h3 className="publication-title">Silicon Apocalypse Using Cisco Packet Tracer</h3>
-              <div className="publication-domain-capsule">
-                <span className="domain-pulse-dot" />
-                <span>Domain: IoT Disaster Resilience & Autonomous Grid Defense</span>
+              <div className="publication-title-header">
+                <div className="publication-title-group">
+                  <h3 className="publication-title">Silicon Apocalypse Using Cisco Packet Tracer</h3>
+                  <div className="publication-domain-capsule">
+                    <span className="domain-pulse-dot" />
+                    <span>Domain: IoT Disaster Resilience & Autonomous Grid Defense</span>
+                  </div>
+                </div>
+
+                <a
+                  href="https://www.credly.com/badges/c0f0b38e-b93e-4e04-9f2c-7dc1db188c18/linked_in_profile"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="publication-credly-badge-link"
+                  aria-label="Verify Cisco Introduction to Packet Tracer credential on Credly (opens in new tab)"
+                  title="Verify Introduction to Packet Tracer on Credly"
+                >
+                  <img
+                    src={ciscoPacketTracerBadge}
+                    alt="Cisco Introduction to Packet Tracer Credly Badge"
+                    className="publication-credly-badge-img"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </a>
               </div>
 
               <p className="publication-text">
@@ -53,6 +75,7 @@ export default function PublicationsStudent() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="publication-btn btn-research-pub"
+                  aria-label="Read Silicon Apocalypse research paper PDF (opens in new tab)"
                 >
                   <FileTextIcon size={14} />
                   <span>Read Paper</span>
@@ -62,6 +85,7 @@ export default function PublicationsStudent() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="publication-btn btn-youtube-pub"
+                  aria-label="Watch Silicon Apocalypse demo video on YouTube (opens in new tab)"
                 >
                   <YoutubeIcon size={15} />
                   <span>Watch Demo</span>
@@ -71,6 +95,7 @@ export default function PublicationsStudent() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="publication-btn btn-ghost-pub"
+                  aria-label="Open Silicon Apocalypse GitHub repository (opens in new tab)"
                 >
                   <GithubIcon size={14} />
                   <span>GitHub Repo</span>

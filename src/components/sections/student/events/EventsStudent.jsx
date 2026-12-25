@@ -1,70 +1,71 @@
 import { useState, useRef, useCallback } from 'react';
 import useScrollReveal from '../../../../hooks/useScrollReveal';
-import ircsLogo from '../../../../assets/IRCS.png';
-import nssLogo from '../../../../assets/NSS.png';
-import rotaryCertImg from '../../../../assets/gallery/blood-donation-rotary-2025.jpg';
-import ammaCertImg from '../../../../assets/gallery/blood-donation-amma-2026.jpg';
+import {
+  organizedEvents,
+  volunteeringList,
+} from './eventsData';
 import EventShowcaseCard from './EventShowcaseCard';
 import VolunteeringCard from './VolunteeringCard';
-import CertificateLightboxModal from './CertificateLightboxModal';
+import ImageLightboxModal from './ImageLightboxModal';
 import './EventsStudent.css';
-
-const bloodDonationCertificates = [
-  {
-    id: 'rotary-2025',
-    image: rotaryCertImg,
-    alt: 'Rotary Blood Centre Blood Donation Certificate (15 Aug 2025)',
-  },
-  {
-    id: 'amma-2026',
-    image: ammaCertImg,
-    alt: 'Amma Blood Centre Certificate of Appreciation (31 Jul 2026)',
-  },
-];
-
-const volunteering = [
-  {
-    role: 'Volunteer',
-    organization: 'Indian Red Cross Society (IRCS)',
-    period: 'Sep 2025 — Present',
-    cause: 'Health',
-    description:
-      'Regular voluntary blood donor and dedicated youth volunteer with my college Red Cross unit, actively supporting humanitarian health drives and blood donation camps.',
-    logo: ircsLogo,
-    badgeColor: '#ff5c5c',
-  },
-  {
-    role: 'Volunteer',
-    organization: 'National Service Scheme (NSS)',
-    period: 'Aug 2026 — Present',
-    cause: 'Social Services',
-    description:
-      'Active volunteer contributing to community welfare drives, youth empowerment initiatives, campus cleanliness, and social awareness campaigns.',
-    logo: nssLogo,
-    badgeColor: '#00f0ff',
-  },
-];
 
 export default function EventsStudent() {
   const sectionRef = useRef(null);
   useScrollReveal(sectionRef);
 
-  const [activeCertIndex, setActiveCertIndex] = useState(null);
+  const [lightboxState, setLightboxState] = useState({
+    images: [],
+    activeIndex: null,
+    label: '',
+    variant: 'gallery',
+  });
 
-  const handleCloseCert = useCallback(() => {
-    setActiveCertIndex(null);
+  const openLightbox = useCallback((images, label, variant = 'gallery', startIndex = 0) => {
+    if (!images || images.length === 0) return;
+    setLightboxState({
+      images,
+      activeIndex: Math.max(0, Math.min(startIndex, images.length - 1)),
+      label,
+      variant,
+    });
   }, []);
 
-  const handlePrevCert = useCallback(() => {
-    setActiveCertIndex((prev) =>
-      prev === 0 ? bloodDonationCertificates.length - 1 : prev - 1
-    );
+  const handleOpenEventGallery = useCallback(
+    (event) => {
+      openLightbox(event.photos, event.galleryLabel || `${event.title} photos`, 'gallery', 0);
+    },
+    [openLightbox]
+  );
+
+  const handleOpenCertificates = useCallback(
+    (certificates, label) => {
+      openLightbox(certificates, label || 'Certificates', 'certificate', 0);
+    },
+    [openLightbox]
+  );
+
+  const handleCloseLightbox = useCallback(() => {
+    setLightboxState((prev) => ({ ...prev, activeIndex: null }));
   }, []);
 
-  const handleNextCert = useCallback(() => {
-    setActiveCertIndex((prev) =>
-      prev === bloodDonationCertificates.length - 1 ? 0 : prev + 1
-    );
+  const handlePrevImage = useCallback(() => {
+    setLightboxState((prev) => {
+      if (prev.activeIndex === null || prev.images.length <= 1) return prev;
+      return {
+        ...prev,
+        activeIndex: prev.activeIndex === 0 ? prev.images.length - 1 : prev.activeIndex - 1,
+      };
+    });
+  }, []);
+
+  const handleNextImage = useCallback(() => {
+    setLightboxState((prev) => {
+      if (prev.activeIndex === null || prev.images.length <= 1) return prev;
+      return {
+        ...prev,
+        activeIndex: prev.activeIndex === prev.images.length - 1 ? 0 : prev.activeIndex + 1,
+      };
+    });
   }, []);
 
   return (
@@ -76,8 +77,16 @@ export default function EventsStudent() {
           <h2 className="section-heading">Organized Events</h2>
         </div>
 
-        {/* IGNITE 2026 Featured Event Card */}
-        <EventShowcaseCard />
+        {/* Organized Events Showcase Grid */}
+        <div className="events-showcase scroll-reveal">
+          {organizedEvents.map((event) => (
+            <EventShowcaseCard
+              key={event.id}
+              event={event}
+              onOpenGallery={handleOpenEventGallery}
+            />
+          ))}
+        </div>
 
         {/* Dedicated Volunteering & Community Service Section */}
         <div className="volunteering-container scroll-reveal">
@@ -87,12 +96,12 @@ export default function EventsStudent() {
           </div>
 
           <div className="volunteering-grid">
-            {volunteering.map((item, i) => (
+            {volunteeringList.map((item, i) => (
               <VolunteeringCard
                 key={item.organization}
                 item={item}
                 index={i}
-                onOpenCertificates={() => setActiveCertIndex(0)}
+                onOpenCertificates={handleOpenCertificates}
               />
             ))}
           </div>
@@ -100,12 +109,14 @@ export default function EventsStudent() {
       </div>
 
       {/* Pure Image Lightbox Modal */}
-      <CertificateLightboxModal
-        certificates={bloodDonationCertificates}
-        activeIndex={activeCertIndex}
-        onClose={handleCloseCert}
-        onPrev={handlePrevCert}
-        onNext={handleNextCert}
+      <ImageLightboxModal
+        images={lightboxState.images}
+        activeIndex={lightboxState.activeIndex}
+        label={lightboxState.label}
+        variant={lightboxState.variant}
+        onClose={handleCloseLightbox}
+        onPrev={handlePrevImage}
+        onNext={handleNextImage}
       />
     </section>
   );

@@ -46,7 +46,11 @@ export default function EducationStudent() {
         <div className="education-timeline-wrap scroll-reveal">
           <div className="education-timeline">
             {education.map((edu, i) => (
-              <EducationTimelineItem key={edu.period} edu={edu} index={i} />
+              <EducationTimelineItem
+                key={`${edu.institution}-${edu.degree}-${edu.period}`}
+                edu={edu}
+                index={i}
+              />
             ))}
           </div>
         </div>

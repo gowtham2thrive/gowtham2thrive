@@ -4,13 +4,12 @@ import {
 } from '../../../common/Icons';
 
 export default function VolunteeringCard({ item, index, onOpenCertificates }) {
-  const isRedCross = item.organization.includes('Red Cross');
+  const hasCertificates = Array.isArray(item.certificates) && item.certificates.length > 0;
+  const hasStats = Array.isArray(item.donorStats) && item.donorStats.length > 0;
 
   return (
     <div
-      className={`volunteering-card portfolio-card ${
-        isRedCross ? 'volunteering-card-extended' : ''
-      }`}
+      className="volunteering-card portfolio-card"
       style={{ animationDelay: `${index * 0.1}s` }}
     >
       <div className="volunteering-top">
@@ -23,6 +22,8 @@ export default function VolunteeringCard({ item, index, onOpenCertificates }) {
               src={item.logo}
               alt={`${item.organization} Logo`}
               className="volunteering-logo-img"
+              loading="lazy"
+              decoding="async"
             />
           </div>
           <div className="volunteering-meta">
@@ -33,14 +34,19 @@ export default function VolunteeringCard({ item, index, onOpenCertificates }) {
           </div>
         </div>
 
-        {/* Photo icon on top of card */}
-        {isRedCross && (
+        {/* Certificate photo trigger when available */}
+        {hasCertificates && (
           <button
             type="button"
             className="volunteering-photo-top-btn"
-            onClick={onOpenCertificates}
-            aria-label="View blood donation certificate photos"
-            title="View Certificate Photos"
+            onClick={() =>
+              onOpenCertificates(
+                item.certificates,
+                item.certificatesLabel || `${item.organization} certificates`
+              )
+            }
+            aria-label={`View ${item.certificatesLabel || `${item.organization} certificates`} (${item.certificates.length})`}
+            title={`View Certificate Photos (${item.certificates.length})`}
           >
             <PhotoIcon size={18} />
           </button>
@@ -61,25 +67,38 @@ export default function VolunteeringCard({ item, index, onOpenCertificates }) {
 
       <p className="volunteering-desc">{item.description}</p>
 
-      {/* Blood Donation Records & Donor Stats for IRCS */}
-      {isRedCross && (
+      {/* Data-driven highlight stats */}
+      {hasStats && (
         <div className="volunteering-donor-block">
-          {/* Donor Quick Metric Capsules */}
           <div className="donor-stats-strip">
-            <div className="donor-stat-capsule donor-stat-primary">
-              <BloodDropIcon size={13} className="donor-drop-icon" />
-              <span className="donor-stat-val">700 ml</span>
-              <span className="donor-stat-label">Donated</span>
-            </div>
-            <div className="donor-stat-capsule">
-              <span className="donor-stat-dot" />
-              <span className="donor-stat-val">2x</span>
-              <span className="donor-stat-label">Voluntary Donor</span>
-            </div>
-            <div className="donor-stat-capsule donor-group-capsule">
-              <span className="donor-stat-label">Group</span>
-              <span className="donor-stat-val donor-bg-text">A+ve</span>
-            </div>
+            {item.donorStats.map((stat) => {
+              const capsuleClass =
+                stat.variant === 'primary'
+                  ? 'donor-stat-capsule donor-stat-primary'
+                  : stat.variant === 'group'
+                    ? 'donor-stat-capsule donor-group-capsule'
+                    : 'donor-stat-capsule';
+
+              return (
+                <div key={`${stat.label}-${stat.value}`} className={capsuleClass}>
+                  {stat.icon === 'drop' && (
+                    <BloodDropIcon size={13} className="donor-drop-icon" />
+                  )}
+                  {stat.icon === 'dot' && <span className="donor-stat-dot" />}
+                  {stat.labelFirst ? (
+                    <>
+                      <span className="donor-stat-label">{stat.label}</span>
+                      <span className="donor-stat-val donor-bg-text">{stat.value}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="donor-stat-val">{stat.value}</span>
+                      <span className="donor-stat-label">{stat.label}</span>
+                    </>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

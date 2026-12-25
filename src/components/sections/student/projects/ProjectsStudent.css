@@ -24,14 +24,14 @@
   transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.project-card:hover {
+.project-card.portfolio-card.featured {
+  border-color: rgba(0, 240, 255, 0.25);
+}
+
+.project-card.portfolio-card:hover {
   transform: translateY(-5px);
   border-color: rgba(0, 240, 255, 0.4);
   box-shadow: 0 12px 35px rgba(0, 240, 255, 0.12);
-}
-
-.project-card.featured {
-  border-color: rgba(0, 240, 255, 0.25);
 }
 
 .project-preview {
@@ -144,53 +144,91 @@
   color: rgba(224, 224, 255, 0.45);
   line-height: 1.6;
   margin-bottom: 1rem;
-  flex: 1;
 }
 
 .project-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
-  margin-bottom: 1rem;
+  margin-bottom: 1.15rem;
 }
 
 .project-links {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 0.75rem;
+  gap: 0.4rem;
   flex-wrap: wrap;
   width: 100%;
   margin-top: auto;
 }
 
-.project-btn-repo {
+.project-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.55rem 1.15rem;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.46rem 0.95rem;
+  min-height: 38px;
   border-radius: 999px;
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 0.84rem;
+  font-size: 0.74rem;
   font-weight: 600;
   text-decoration: none;
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(224, 224, 255, 0.75);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  width: fit-content;
-  max-width: max-content;
   flex: 0 0 auto;
   transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   white-space: nowrap;
 }
 
-.project-btn-repo:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.3);
+.project-links--multi .project-btn {
+  flex: 1 1 auto;
+  padding: 0.46rem 0.58rem;
+}
+
+.project-btn-live {
+  background: rgba(0, 240, 255, 0.12);
+  color: #00f0ff;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+}
+
+.project-btn-live:hover,
+.project-btn-live:focus-visible {
+  background: #00f0ff;
+  border-color: #00f0ff;
+  color: #060913;
+  transform: translateY(-2px);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
+}
+
+.project-btn-repo {
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(224, 224, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.project-btn-repo:hover,
+.project-btn-repo:focus-visible {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.32);
   color: #ffffff;
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+.project-btn-video {
+  background: rgba(255, 68, 68, 0.1);
+  color: #ff6b6b;
+  border: 1px solid rgba(255, 68, 68, 0.32);
+}
+
+.project-btn-video:hover,
+.project-btn-video:focus-visible {
+  background: #ff3333;
+  border-color: #ff3333;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 0 18px rgba(255, 51, 51, 0.45);
 }
 
 /* ── PUBLICATIONS & RESEARCH ── */
@@ -314,6 +352,21 @@
   flex-direction: column;
 }
 
+.publication-title-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+}
+
+.publication-title-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
 .publication-title {
   font-family: 'Space Grotesk', sans-serif;
   font-size: clamp(1.35rem, 2vw, 1.75rem);
@@ -335,8 +388,37 @@
   border: 1px solid rgba(88, 166, 255, 0.2);
   padding: 0.3rem 0.75rem;
   border-radius: 999px;
-  margin-bottom: 1.15rem;
   align-self: flex-start;
+}
+
+.publication-credly-badge-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  padding: 4px;
+  border-radius: 14px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: rgba(10, 15, 30, 0.85);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), 0 0 12px rgba(0, 240, 255, 0.14);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.publication-credly-badge-link:hover,
+.publication-credly-badge-link:focus-visible {
+  border-color: #00f0ff;
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 20px rgba(0, 240, 255, 0.35);
+}
+
+.publication-credly-badge-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 .domain-pulse-dot {
@@ -345,6 +427,7 @@
   border-radius: 50%;
   background: #00f0ff;
   box-shadow: 0 0 8px #00f0ff;
+  flex-shrink: 0;
 }
 
 .publication-text {
@@ -525,12 +608,6 @@
 }
 
 /* ── Responsive ── */
-@media (max-width: 1024px) {
-  .project-card.featured {
-    grid-column: span 1;
-  }
-}
-
 @media (max-width: 768px) {
   .projects-grid {
     grid-template-columns: 1fr;
@@ -555,20 +632,58 @@
     font-size: 0.74rem;
   }
 
+  .publication-title-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 0.75rem;
+    row-gap: 0.7rem;
+    align-items: start;
+    margin-bottom: 1rem;
+  }
+
+  .publication-title-group {
+    display: contents;
+  }
+
+  .publication-title {
+    grid-column: 1;
+    grid-row: 1;
+    margin-bottom: 0;
+  }
+
+  .publication-credly-badge-link {
+    grid-column: 2;
+    grid-row: 1;
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    padding: 3px;
+  }
+
+  .publication-domain-capsule {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 0.72rem;
+    padding: 0.3rem 0.65rem;
+    line-height: 1.4;
+    justify-self: start;
+  }
+
   .publication-actions {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     width: 100%;
     gap: 0.5rem;
   }
 
   .publication-btn {
-    flex: 1 1 0px;
+    flex: 1 1 auto;
     min-width: 0;
     justify-content: center;
     white-space: nowrap;
-    padding: 0.55rem 0.35rem;
+    padding: 0.55rem 0.65rem;
     min-height: 42px;
     font-size: clamp(0.72rem, 2.3vw, 0.82rem);
     gap: 0.35rem;
@@ -587,10 +702,10 @@
     padding: 0.25rem 0.6rem;
   }
 
-  .publication-domain-capsule {
-    font-size: 0.72rem;
-    padding: 0.3rem 0.65rem;
-    line-height: 1.4;
+  .publication-credly-badge-link {
+    width: 54px;
+    height: 54px;
+    border-radius: 11px;
   }
 
   .project-links {

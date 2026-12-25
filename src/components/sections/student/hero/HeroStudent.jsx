@@ -4,7 +4,7 @@ import './HeroStudent.css';
 const STATS = [
   { number: '8+', label: 'Projects Built' },
   { number: '5+', label: 'Years of Coding' },
-  { number: '1+', label: 'Events Organized' },
+  { number: '2+', label: 'Events Organized' },
   { number: '1+', label: 'Publications' },
 ];
 
@@ -24,6 +24,10 @@ export default function HeroStudent() {
                 <img
                   src="/Gowtham-Kondapalli.jpeg"
                   alt="Gowtham Kondapalli"
+                  width={240}
+                  height={240}
+                  fetchPriority="high"
+                  decoding="async"
                   className="hero-profile-img"
                 />
               </div>

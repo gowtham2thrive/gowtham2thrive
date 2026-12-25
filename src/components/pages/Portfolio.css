@@ -290,8 +290,10 @@
 /* ── Scroll reveal ── */
 .scroll-reveal {
   opacity: 0;
-  transform: translateY(30px);
-  transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateY(24px);
+  transition:
+    opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .scroll-reveal.visible {
@@ -350,4 +352,19 @@
 :root[data-device-tier="low"] .navbar-switch-btn {
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio.entrance-hyperspace,
+  .switch-exit-overlay,
+  .switch-exit-overlay::before,
+  .switch-exit-overlay::after {
+    animation-duration: 0.01ms !important;
+  }
+
+  .scroll-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }

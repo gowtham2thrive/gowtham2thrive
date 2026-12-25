@@ -62,7 +62,7 @@
   font-size: var(--text-lg, 1.1rem);
   font-weight: 400;
   color: rgba(224, 224, 255, 0.5);
-  animation: sectionsFadeInUp 0.8s ease 0.5s both;
+  animation: sectionsFadeInUp 0.55s ease 0.08s both;
 }
 
 .hero-name-main {
@@ -71,7 +71,7 @@
   font-weight: 700;
   color: #ffffff;
   line-height: 1.1;
-  animation: sectionsFadeInUp 0.8s ease 0.7s both;
+  animation: sectionsFadeInUp 0.55s ease 0.14s both;
 }
 
 .hero-name-last {
@@ -83,7 +83,7 @@
   -webkit-text-fill-color: transparent;
   background-clip: text;
   line-height: 1.1;
-  animation: sectionsFadeInUp 0.8s ease 0.9s both;
+  animation: sectionsFadeInUp 0.55s ease 0.2s both;
 }
 
 .hero-bio-text {
@@ -94,7 +94,7 @@
   max-width: 650px;
   margin-top: 1rem;
   margin-bottom: 0;
-  animation: sectionsFadeInUp 0.8s ease 1.1s both;
+  animation: sectionsFadeInUp 0.55s ease 0.26s both;
 }
 
 .hero-profile-col {
@@ -102,7 +102,7 @@
   display: flex;
   justify-content: flex-start;
   align-items: center;
-  animation: sectionsFadeInUp 0.8s ease 0.6s both;
+  animation: sectionsFadeInUp 0.55s ease 0.1s both;
 }
 
 .hero-profile-wrapper {
@@ -179,7 +179,7 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 1rem;
   width: 100%;
-  animation: sectionsFadeInUp 0.8s ease 1.3s both;
+  animation: sectionsFadeInUp 0.55s ease 0.32s both;
 }
 
 .hero-stats-row .stat-card {
@@ -198,7 +198,7 @@
   gap: 1rem;
   width: 100%;
   margin-top: 0;
-  animation: sectionsFadeInUp 0.8s ease 1.5s both;
+  animation: sectionsFadeInUp 0.55s ease 0.38s both;
 }
 
 .hero-cta {
@@ -316,5 +316,19 @@
 
   .hero-stats-row .stat-label {
     font-size: 0.72rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-greeting,
+  .hero-name-main,
+  .hero-name-last,
+  .hero-bio-text,
+  .hero-profile-col,
+  .hero-stats-row,
+  .hero-bottom-actions,
+  .hero-profile-wrapper .about-avatar-ring,
+  .hero-profile-wrapper .about-avatar-ring.outer-ring {
+    animation: none !important;
   }
 }

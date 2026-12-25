@@ -105,9 +105,15 @@
 
 .form-group input:focus,
 .form-group textarea:focus {
-  border-color: rgba(0, 240, 255, 0.3);
-  box-shadow: 0 0 15px rgba(0, 240, 255, 0.05);
+  border-color: rgba(0, 240, 255, 0.45);
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.08);
   background: rgba(0, 240, 255, 0.02);
+}
+
+.form-group input:focus-visible,
+.form-group textarea:focus-visible {
+  border-color: rgba(0, 240, 255, 0.78);
+  box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.25), 0 0 16px rgba(0, 240, 255, 0.14);
 }
 
 .form-group input::placeholder,

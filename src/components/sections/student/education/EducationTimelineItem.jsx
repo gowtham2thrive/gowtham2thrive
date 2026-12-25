@@ -14,6 +14,8 @@ export default function EducationTimelineItem({ edu, index }) {
               src={edu.logo}
               alt={`${edu.institution} Logo`}
               className="timeline-logo-img"
+              loading="lazy"
+              decoding="async"
             />
           </div>
           <div className="timeline-header-info">

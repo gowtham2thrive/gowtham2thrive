@@ -1,9 +1,9 @@
-import { MapPinIcon, CalendarIcon } from '../../../common/Icons';
+import { CalendarIcon } from '../../../common/Icons';
 
 export default function ExperienceCard({ exp, index }) {
   return (
     <div
-      className={`experience-card portfolio-card ${exp.status === 'active' ? 'exp-active' : ''}`}
+      className="experience-card portfolio-card"
       style={{ animationDelay: `${index * 0.12}s` }}
     >
       {/* Top Header: Identity + Badges */}
@@ -15,6 +15,8 @@ export default function ExperienceCard({ exp, index }) {
                 src={exp.logo}
                 alt={`${exp.company} Logo`}
                 className="exp-logo-img"
+                loading="lazy"
+                decoding="async"
               />
             ) : (
               <div className="exp-logo-fallback">
@@ -26,27 +28,13 @@ export default function ExperienceCard({ exp, index }) {
           <div className="exp-heading-info">
             <h3 className="exp-role-title">{exp.role}</h3>
             <div className="exp-company-sub">
-              <span className="exp-company-meta-line">
-                <span className="exp-company-name">{exp.company}</span>
-                <span className="exp-dot-sep">·</span>
-                <span className="exp-type-badge">{exp.employmentType}</span>
-              </span>
+              <span className="exp-company-name">{exp.company}</span>
             </div>
-            {exp.location && (
-              <div className="exp-location-tag">
-                <MapPinIcon size={12} />
-                <span>{exp.location}</span>
-              </div>
-            )}
           </div>
         </div>
 
         {/* Badges Meta */}
         <div className="exp-meta-row">
-          <span className={`exp-status-pill ${exp.status}`}>
-            {exp.status === 'active' && <span className="exp-pulse-dot" />}
-            {exp.statusLabel}
-          </span>
           {exp.awardBadge && (
             <span className="exp-award-pill">
               {exp.awardBadge}
@@ -57,6 +45,26 @@ export default function ExperienceCard({ exp, index }) {
             {exp.period}
           </span>
         </div>
+
+        {/* Clickable Credly Badge (Top Right) */}
+        {exp.credentialBadge?.image && (
+          <a
+            href={exp.credentialBadge.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="exp-credly-badge-link"
+            aria-label={`Verify ${exp.role} credential on Credly (opens in new tab)`}
+            title="Verify on Credly"
+          >
+            <img
+              src={exp.credentialBadge.image}
+              alt={`${exp.role} Credly Badge`}
+              className="exp-credly-badge-img"
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
+        )}
       </div>
 
       {/* Summary narrative */}

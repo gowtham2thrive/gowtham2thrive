@@ -120,53 +120,6 @@
   gap: 0.45rem;
 }
 
-.exp-status-pill {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.68rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 0.22rem 0.65rem;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.exp-status-pill.active {
-  background: rgba(0, 240, 255, 0.12);
-  color: #00f0ff;
-  border: 1px solid rgba(0, 240, 255, 0.4);
-  box-shadow: 0 0 10px rgba(0, 240, 255, 0.18);
-}
-
-.exp-pulse-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #00f0ff;
-  box-shadow: 0 0 8px #00f0ff;
-  animation: expPulse 1.8s infinite;
-  flex-shrink: 0;
-}
-
-@keyframes expPulse {
-  0% {
-    transform: scale(0.9);
-    box-shadow: 0 0 0 0 rgba(0, 240, 255, 0.7);
-  }
-  70% {
-    transform: scale(1.2);
-    box-shadow: 0 0 0 6px rgba(0, 240, 255, 0);
-  }
-  100% {
-    transform: scale(0.9);
-    box-shadow: 0 0 0 0 rgba(0, 240, 255, 0);
-  }
-}
-
 .exp-period-pill {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.7rem;
@@ -198,6 +151,35 @@
   flex-shrink: 0;
 }
 
+.exp-credly-badge-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #161b22;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), 0 0 12px rgba(0, 240, 255, 0.14);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.exp-credly-badge-link:hover,
+.exp-credly-badge-link:focus-visible {
+  border-color: #00f0ff;
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 20px rgba(0, 240, 255, 0.35);
+}
+
+.exp-credly-badge-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .exp-role-title {
   font-family: 'Space Grotesk', sans-serif;
   font-size: clamp(1.18rem, 1.4vw, 1.4rem);
@@ -217,44 +199,9 @@
   color: rgba(224, 224, 255, 0.7);
 }
 
-.exp-company-meta-line {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  white-space: nowrap;
-}
-
 .exp-company-name {
   color: #00f0ff;
   font-weight: 600;
-}
-
-.exp-dot-sep {
-  color: rgba(224, 224, 255, 0.3);
-}
-
-.exp-type-badge {
-  color: rgba(224, 224, 255, 0.85);
-}
-
-.exp-location-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  color: rgba(224, 224, 255, 0.7);
-  font-family: 'Inter', sans-serif;
-  font-size: 0.75rem;
-  background: rgba(255, 255, 255, 0.04);
-  padding: 0.22rem 0.6rem;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  width: fit-content;
-  max-width: 100%;
-}
-
-.exp-location-tag svg {
-  color: #00f0ff;
-  flex-shrink: 0;
 }
 
 .exp-summary {
@@ -321,7 +268,7 @@
 @media (min-width: 641px) {
   .exp-card-header {
     display: grid;
-    grid-template-columns: 56px 1fr;
+    grid-template-columns: 56px 1fr auto;
     grid-template-rows: auto auto;
     column-gap: 1.25rem;
     row-gap: 0.35rem;
@@ -348,6 +295,13 @@
     grid-column: 2;
     grid-row: 2;
   }
+
+  .exp-credly-badge-link {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    justify-self: end;
+    align-self: start;
+  }
 }
 
 /* ── Mobile Layout ── */
@@ -359,18 +313,21 @@
   }
 
   .exp-card-header {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+    display: grid;
+    grid-template-columns: 46px 1fr auto;
+    grid-template-rows: auto auto;
+    column-gap: 0.75rem;
+    row-gap: 0.65rem;
+    align-items: center;
   }
 
   .exp-header-top {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
+    display: contents;
   }
 
   .exp-logo-box {
+    grid-column: 1;
+    grid-row: 1;
     width: 46px;
     height: 46px;
     padding: 3px;
@@ -378,11 +335,22 @@
   }
 
   .exp-heading-info {
+    grid-column: 2;
+    grid-row: 1;
     min-width: 0;
-    flex: 1;
     display: flex;
     flex-direction: column;
     gap: 0.2rem;
+  }
+
+  .exp-credly-badge-link {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    align-self: start;
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
   }
 
   .exp-role-title {
@@ -395,16 +363,13 @@
   }
 
   .exp-meta-row {
+    grid-column: 1 / -1;
+    grid-row: 2;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.38rem;
     width: 100%;
-  }
-
-  .exp-status-pill {
-    font-size: 0.65rem;
-    padding: 0.2rem 0.55rem;
   }
 
   .exp-award-pill {
@@ -415,18 +380,6 @@
   .exp-period-pill {
     font-size: 0.68rem;
     padding: 0.2rem 0.55rem;
-  }
-
-  .exp-location-tag {
-    font-size: 0.74rem;
-    padding: 0.22rem 0.55rem;
-    line-height: 1.35;
-    white-space: normal;
-  }
-
-  .exp-location-tag svg {
-    margin-top: 0.1rem;
-    flex-shrink: 0;
   }
 
   .exp-summary {
