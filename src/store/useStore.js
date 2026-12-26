@@ -120,40 +120,8 @@ function applyRoleTheme(role) {
   root.style.setProperty('--color-accent-gradient', theme.gradient);
 }
 
-// Safe storage helpers that gracefully handle restricted or disabled localStorage
+// Safe role validation helper
 const isValidRole = (role) => role === 'student' || role === 'entrepreneur';
-
-const getStoredRole = () => {
-  try {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      const stored = window.localStorage.getItem('portfolio-role');
-      return isValidRole(stored) ? stored : null;
-    }
-  } catch {
-    // Graceful fallback if localStorage is blocked
-  }
-  return null;
-};
-
-const setStoredRole = (role) => {
-  try {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      window.localStorage.setItem('portfolio-role', role);
-    }
-  } catch {
-    // Graceful fallback if localStorage is blocked
-  }
-};
-
-const removeStoredRole = () => {
-  try {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      window.localStorage.removeItem('portfolio-role');
-    }
-  } catch {
-    // Graceful fallback if localStorage is blocked
-  }
-};
 
 function applyDeviceTierAttr(tier) {
   if (typeof document === 'undefined') return;
@@ -172,10 +140,9 @@ const syncParallaxActive = (role) => {
 const initialDeviceTier = detectDeviceTier();
 applyDeviceTierAttr(initialDeviceTier);
 
-const initialRole = getStoredRole();
-if (initialRole) {
-  applyRoleTheme(initialRole);
-}
+// Always start visitors directly in the Student section; Switch Role opens the 3D portal
+const initialRole = 'student';
+applyRoleTheme(initialRole);
 syncParallaxActive(initialRole);
 
 let switchTimerId = null;
@@ -198,7 +165,6 @@ const useStore = create((set, get) => ({
   setSelectedRole: (role) => {
     if (!isValidRole(role)) return;
     clearSwitchTimers();
-    setStoredRole(role);
     applyRoleTheme(role);
     syncParallaxActive(role);
     set({ selectedRole: role, recentSwitchRole: null, isSwitchingPath: false });
@@ -220,7 +186,6 @@ const useStore = create((set, get) => ({
       if (typeof window !== 'undefined') {
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
-      removeStoredRole();
       syncParallaxActive(null);
       set({ selectedRole: null, isSwitchingPath: false });
 

@@ -1,9 +1,9 @@
 import { Suspense, lazy } from 'react';
 import useStore from './store/useStore';
 import CosmicTooltip from './components/common/CosmicTooltip';
+import StudentPortfolio from './components/pages/StudentPortfolio';
 
 const RoleSelection = lazy(() => import('./components/RoleSelection'));
-const StudentPortfolio = lazy(() => import('./components/pages/StudentPortfolio'));
 const EntrepreneurPortfolio = lazy(() => import('./components/pages/EntrepreneurPortfolio'));
 
 function App() {
