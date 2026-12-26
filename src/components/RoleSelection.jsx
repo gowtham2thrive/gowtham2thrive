@@ -117,7 +117,7 @@ export default function RoleSelection() {
         <header className="role-selection-header">
           <div
             className="role-selection-logo-wrap"
-            data-tooltip="Gowtham Kondapalli | Portfolio"
+            data-tooltip="Gowtham Kondapalli"
             data-tooltip-placement="bottom"
           >
             <img
