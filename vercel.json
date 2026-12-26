@@ -5,7 +5,7 @@
   "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/((?!assets/|docs/|favicon\\.svg|robots\\.txt|Gowtham-Kondapalli\\.jpeg).*)",
+      "source": "/((?!assets/|docs/|favicon\\.ico|favicon\\.png|favicon\\.svg|favicon-32x32\\.png|apple-touch-icon\\.png|apple-touch-icon-precomposed\\.png|icon-192\\.png|icon-512\\.png|site\\.webmanifest|robots\\.txt|Gowtham-Kondapalli\\.jpeg).*)",
       "destination": "/index.html"
     }
   ],
